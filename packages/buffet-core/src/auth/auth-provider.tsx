@@ -20,6 +20,20 @@ interface AuthContext {
 
 const AuthContext = createContext<AuthContext | null>(null)
 
+// The demo keeps its mock session here. A real app would use an httpOnly
+// cookie from its auth provider instead: scripts can read localStorage.
+const SESSION_KEY = "buffet:user"
+
+function readUser(raw: string | null): User | null {
+  if (!raw) return null
+  try {
+    const value = JSON.parse(raw)
+    return value && typeof value.id === "string" && typeof value.email === "string" ? value : null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Unified authentication provider for all micro-apps
  */
@@ -32,13 +46,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession()
   }, [])
 
+  // Keep every tab in step: signing in or out in one tab updates the others.
+  // The browser fires "storage" in every other tab of this origin when the
+  // stored session changes (never in the tab that changed it).
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== SESSION_KEY && event.key !== null) return // null: storage was cleared
+      const next = readUser(event.newValue)
+      setUser(next)
+      window.dispatchEvent(
+        new CustomEvent("buffet:auth-change", {
+          detail: { user: next, type: next ? "login" : "logout", fromOtherTab: true },
+        }),
+      )
+    }
+    window.addEventListener("storage", onStorage)
+    return () => window.removeEventListener("storage", onStorage)
+  }, [])
+
   const checkSession = async () => {
     try {
       // In production, this would check with your auth provider
-      const storedUser = localStorage.getItem("buffet:user")
-      if (storedUser) {
-        setUser(JSON.parse(storedUser))
-      }
+      setUser(readUser(window.localStorage.getItem(SESSION_KEY)))
     } catch (error) {
       console.error("Session check failed:", error)
     } finally {
@@ -58,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setUser(mockUser)
-      localStorage.setItem("buffet:user", JSON.stringify(mockUser))
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify(mockUser))
 
       // Broadcast to other micro-apps
       window.dispatchEvent(
@@ -73,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     setUser(null)
-    localStorage.removeItem("buffet:user")
+    window.localStorage.removeItem(SESSION_KEY)
 
     window.dispatchEvent(
       new CustomEvent("buffet:auth-change", {
@@ -94,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setUser(mockUser)
-      localStorage.setItem("buffet:user", JSON.stringify(mockUser))
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify(mockUser))
 
       window.dispatchEvent(
         new CustomEvent("buffet:auth-change", {
