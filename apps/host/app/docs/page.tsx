@@ -173,6 +173,7 @@ export default function RootLayout({ children }) {
                   <span className={ic}>isLoading</span>, <span className={ic}>login(email, password)</span>,{" "}
                   <span className={ic}>signup(email, password, name)</span> and <span className={ic}>logout()</span>. The
                   demo stores a mock user in localStorage; replace the three functions with calls to your auth provider.
+                  Signing in or out in one tab updates every other open tab.
                 </Api>
                 <Api name="SharedStateProvider / useSharedState(key)">
                   Works like <span className={ic}>useState</span> but shared by every app under the provider:{" "}
@@ -252,7 +253,7 @@ export default function RootLayout({ children }) {
                 <table className="w-full text-sm">
                   <tbody className="divide-y">
                     {[
-                      ["buffet:auth-change", "Someone signed in, signed up or logged out", "{ user, type }"],
+                      ["buffet:auth-change", "Someone signed in, signed up or logged out, in this tab or another", "{ user, type, fromOtherTab? }"],
                       ["buffet:state-change", "A shared state value changed", "{ key, value }"],
                       ["buffet:navigation", "The host navigated", "{ path, type }"],
                       ["buffet:remote-error", "An app crashed inside its boundary", "{ name, error }"],
