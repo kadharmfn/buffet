@@ -171,8 +171,10 @@ export default function RootLayout({ children }) {
                 <Api name="AuthProvider / useAuth()">
                   Returns <span className={ic}>user</span>, <span className={ic}>isAuthenticated</span>,{" "}
                   <span className={ic}>isLoading</span>, <span className={ic}>login(email, password)</span>,{" "}
-                  <span className={ic}>signup(email, password, name)</span> and <span className={ic}>logout()</span>. The
-                  demo stores a mock user in localStorage; replace the three functions with calls to your auth provider.
+                  <span className={ic}>signup(email, password, name)</span> and <span className={ic}>logout()</span>.
+                  Pass a custom <span className={ic}>adapter</span> implementing <span className={ic}>AuthAdapter</span>{" "}
+                  to connect a real provider; by default it uses <span className={ic}>mockAuthAdapter</span>{" "}
+                  (localStorage).
                 </Api>
                 <Api name="SharedStateProvider / useSharedState(key)">
                   Works like <span className={ic}>useState</span> but shared by every app under the provider:{" "}
@@ -206,6 +208,36 @@ export default function RootLayout({ children }) {
                   <span className={ic}>200</span> on <span className={ic}>HEAD</span>).
                 </Api>
               </div>
+              <p className={p}>
+                To plug in a real auth provider (for example Supabase), implement <span className={ic}>AuthAdapter</span>{" "}
+                and pass it to <span className={ic}>AuthProvider</span>:
+              </p>
+              <Code>{`import { AuthProvider, type AuthAdapter } from "@buffet/core"
+import { supabase } from "./supabase"
+
+const supabaseAuthAdapter: AuthAdapter = {
+  async getSession() {
+    const { data } = await supabase.auth.getUser()
+    if (!data.user) return null
+    return { id: data.user.id, email: data.user.email!, name: data.user.user_metadata.name ?? data.user.email! }
+  },
+  async login(email, password) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) throw error
+    return { id: data.user.id, email: data.user.email!, name: data.user.user_metadata.name ?? email }
+  },
+  async signup(email, password, name) {
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } })
+    if (error) throw error
+    return { id: data.user!.id, email: data.user!.email!, name }
+  },
+  async logout() {
+    const { error } = await supabase.auth.signOut()
+    if (error) throw error
+  },
+}
+
+// <AuthProvider adapter={supabaseAuthAdapter}>{children}</AuthProvider>`}</Code>
             </Section>
 
             <Section id="shared-ui" title="@buffet/shared-ui">
