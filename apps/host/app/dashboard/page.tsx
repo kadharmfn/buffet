@@ -16,7 +16,7 @@ export default function DashboardPage() {
   const [remotes, setRemotes] = useState<string[]>([])
 
   useEffect(() => {
-    setRemotes([window.location.origin])
+    setRemotes([window.location.origin, config.remotes.dashboard.url.replace(/\/$/, "")])
   }, [])
 
   useEffect(() => {

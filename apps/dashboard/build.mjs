@@ -13,6 +13,7 @@
  */
 import * as esbuild from "esbuild"
 import { spawn } from "node:child_process"
+import { mkdir, writeFile } from "node:fs/promises"
 
 const watch = process.argv.includes("--watch")
 const SHARED = ["react", "react-dom", "react/jsx-runtime", "@buffet/core"]
@@ -49,6 +50,9 @@ const options = {
 }
 
 const css = ["-i", "src/styles.css", "-o", "dist/remote.css", ...(watch ? ["--watch"] : ["--minify"])]
+
+await mkdir("dist", { recursive: true })
+await writeFile("dist/health.json", JSON.stringify({ status: "ok", app: "dashboard" }, null, 2) + "\n")
 
 if (watch) {
   const ctx = await esbuild.context(options)

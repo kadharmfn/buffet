@@ -8,10 +8,11 @@ import { extname, join, normalize } from "node:path"
 
 const root = join(import.meta.dirname, "dist")
 const port = Number(process.env.PORT) || 3001
-const types = { ".js": "text/javascript", ".css": "text/css", ".map": "application/json" }
+const types = { ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".map": "application/json" }
 
 createServer(async (req, res) => {
-  const path = normalize(new URL(req.url, "http://x").pathname).replace(/^(\.\.[/\\])+/, "")
+  const rawPath = normalize(new URL(req.url, "http://x").pathname).replace(/^(\.\.[/\\])+/, "")
+  const path = rawPath === "/health" ? "/health.json" : rawPath
   try {
     const body = await readFile(join(root, path))
     res.writeHead(200, {
