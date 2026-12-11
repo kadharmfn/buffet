@@ -14,6 +14,13 @@ describe("formatting", () => {
     expect(formatDate(date, "long")).toBe("December 9, 2026")
   })
 
+  it("formats date-only UTC values in UTC regardless of local timezone", () => {
+    const postDate = new Date("2025-01-15")
+
+    expect(formatDate(postDate)).toBe("Jan 15, 2025")
+    expect(formatDate(postDate, "long")).toBe("January 15, 2025")
+  })
+
   it("rounds or pads numbers to the requested precision", () => {
     expect(formatNumber(1234.567, 2)).toBe("1,234.57")
     expect(formatNumber(1234, 2)).toBe("1,234.00")

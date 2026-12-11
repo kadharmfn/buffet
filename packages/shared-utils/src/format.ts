@@ -17,6 +17,7 @@ export function formatDate(date: Date | string, format: "short" | "long" = "shor
       year: "numeric",
       month: "long",
       day: "numeric",
+      timeZone: "UTC",
     }).format(d)
   }
 
@@ -24,6 +25,7 @@ export function formatDate(date: Date | string, format: "short" | "long" = "shor
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   }).format(d)
 }
 
