@@ -41,6 +41,7 @@ Buffet is the running example in **Micro-Frontends with Next.js**, a free book b
 5. [Sharing state between micro-frontends](https://kadhar.dev/blog/micro-frontends-sharing-state)
 6. [One sign-in for every micro-frontend](https://kadhar.dev/blog/micro-frontends-single-sign-on)
 7. [A shared design system for micro-frontends](https://kadhar.dev/blog/micro-frontends-design-system)
+8. [Deploying each micro-frontend on Vercel](https://kadhar.dev/blog/micro-frontends-deploy-vercel)
 
 New chapters by email: [kadhar.dev/newsletter](https://kadhar.dev/newsletter)
 
