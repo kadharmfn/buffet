@@ -18,27 +18,6 @@ export interface RemoteAppConfig {
 
 export interface BuffetConfig {
   remotes: Record<string, RemoteAppConfig>
-  shared?: Record<string, SharedDependencyConfig>
-  monitoring?: MonitoringConfig
-  auth?: AuthConfig
-}
-
-export interface SharedDependencyConfig {
-  singleton?: boolean
-  requiredVersion?: string
-  eager?: boolean
-}
-
-export interface MonitoringConfig {
-  enabled: boolean
-  endpoint?: string
-  sampleRate?: number
-}
-
-export interface AuthConfig {
-  provider: "supabase" | "auth0" | "custom"
-  redirectUrl?: string
-  sessionTimeout?: number
 }
 
 export interface HealthStatus {
