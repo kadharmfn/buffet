@@ -111,7 +111,7 @@ buffet/
 │   └── shop/, blog/       # Scaffolding for future remotes (no code yet)
 ├── packages/              # Shared packages
 │   ├── buffet-core/       # Remote loading, shared state, routing, auth, monitoring
-│   ├── shared-ui/         # App shell, navigation, user menu, theme
+│   ├── shared-ui/         # App shell, theme, and the shared shadcn/ui components (/ui)
 │   ├── shared-utils/      # API, formatting and validation helpers
 │   └── shared-types/      # TypeScript definitions
 ├── docs/                  # Documentation

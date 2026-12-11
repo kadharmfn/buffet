@@ -5,8 +5,7 @@ import { notFound } from "next/navigation"
 import { AppShell } from "@buffet/shared-ui"
 import { formatDate } from "@buffet/shared-utils"
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge, Button } from "@buffet/shared-ui/ui"
 import { getPostBySlug, posts } from "../posts"
 
 interface BlogPostPageProps {

@@ -220,6 +220,18 @@ export default function RootLayout({ children }) {
                 <Api name="ThemeProvider / useTheme()">
                   Light, dark or system theme, remembered across visits.
                 </Api>
+                <Api name="@buffet/shared-ui/ui">
+                  The shadcn/ui components every app uses: <span className={ic}>Button</span>,{" "}
+                  <span className={ic}>Card</span>, <span className={ic}>Badge</span>, <span className={ic}>Input</span>,{" "}
+                  <span className={ic}>Label</span> and <span className={ic}>Tabs</span>. Free of Next.js imports, so a
+                  remote built without Next can bundle them. A remote's Tailwind build must scan{" "}
+                  <span className={ic}>packages/shared-ui/src/ui</span> too, or these components render unstyled.
+                </Api>
+                <Api name="theme.css">
+                  Maps the host&apos;s CSS variables (<span className={ic}>--primary</span>,{" "}
+                  <span className={ic}>--card</span>, ...) to Tailwind names. Remotes import it so{" "}
+                  <span className={ic}>bg-card</span> means the same colour everywhere, in light and dark mode.
+                </Api>
               </div>
             </Section>
 
