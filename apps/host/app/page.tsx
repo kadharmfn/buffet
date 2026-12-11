@@ -41,8 +41,7 @@ const FEATURES = [
     status: "Works today",
   },
 ] as const
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@buffet/shared-ui/ui"
 import Link from "next/link"
 
 export default function HomePage() {

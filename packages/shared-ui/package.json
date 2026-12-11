@@ -4,13 +4,21 @@
   "description": "Shared UI components for Buffet micro-apps",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.js"
     },
-    "./theme.css": "./theme.css"
+    "./theme.css": "./theme.css",
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js",
+      "require": "./dist/ui/index.js"
+    }
   },
   "scripts": {
     "build": "tsc",
@@ -25,7 +33,10 @@
   },
   "dependencies": {
     "@buffet/core": "*",
-    "lucide-react": "^1.88.0"
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.88.0",
+    "radix-ui": "^1.8.4"
   },
   "devDependencies": {
     "@types/react": "^19",

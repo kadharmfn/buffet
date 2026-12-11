@@ -2,7 +2,7 @@ import { useAuth, useBuffetRouter, useSharedState } from "@buffet/core"
 import type { SharedStateMap } from "@buffet/shared-types"
 import { TrendingUp, Users, DollarSign, ShoppingCart, ArrowUp, ArrowDown, ArrowRight } from "lucide-react"
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@buffet/shared-ui/ui"
 
 /*
  * The dashboard remote. Built and deployed on its own (see build.mjs) and

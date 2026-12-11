@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { AppShell } from "@buffet/shared-ui"
 import { ArrowLeft, BookOpen, FileQuestion } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@buffet/shared-ui/ui"
 
 export default function NotFound() {
   return (

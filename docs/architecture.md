@@ -39,7 +39,7 @@ Remote apps are independent micro-frontends that:
 Common code shared across all apps:
 
 - **@buffet/core**: Framework logic (loading, state, routing)
-- **@buffet/shared-ui**: UI components
+- **@buffet/shared-ui**: App shell and theme; `@buffet/shared-ui/ui` has the shadcn/ui components (Button, Card, ...) that the host and remotes share; `theme.css` maps the host's design tokens to Tailwind names
 - **@buffet/shared-utils**: Utilities
 - **@buffet/shared-types**: TypeScript types
 

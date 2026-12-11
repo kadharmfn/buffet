@@ -1,9 +1,7 @@
 "use client"
 
 import { AppShell } from "@buffet/shared-ui"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Badge, Button } from "@buffet/shared-ui/ui"
 import { Calendar, Clock, User, ArrowRight } from "lucide-react"
 import { formatDate } from "@buffet/shared-utils"
 import Image from "next/image"
