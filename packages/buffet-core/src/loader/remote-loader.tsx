@@ -15,16 +15,22 @@ import * as BuffetCore from "../index"
  * means hooks work; one @buffet/core means the remote sees the host's sign-in
  * and shared state.
  */
-const SHARE_SCOPE_KEY = "__BUFFET_SHARED__"
+export const SHARE_SCOPE_KEY = "__BUFFET_SHARED__"
 
-function shareDependencies() {
-  const scope = globalThis as Record<string, unknown>
-  scope[SHARE_SCOPE_KEY] ??= {
+export function createShareScope(): Record<string, unknown> {
+  return {
     react: React,
     "react-dom": ReactDOM,
     "react/jsx-runtime": JSXRuntime,
     "@buffet/core": BuffetCore,
   }
+}
+
+export const SHARED_DEPENDENCIES = Object.keys(createShareScope())
+
+function shareDependencies() {
+  const scope = globalThis as Record<string, unknown>
+  scope[SHARE_SCOPE_KEY] ??= createShareScope()
 }
 
 // Failed attempts per remote. After a failure, the next import adds a query

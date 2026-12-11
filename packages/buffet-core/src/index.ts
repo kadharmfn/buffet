@@ -3,7 +3,12 @@
  * Core framework for Buffet microfront-end architecture
  */
 
-export { loadRemoteApp } from "./loader/remote-loader"
+export {
+  loadRemoteApp,
+  SHARE_SCOPE_KEY,
+  SHARED_DEPENDENCIES,
+  createShareScope,
+} from "./loader/remote-loader"
 export { useSharedState, SharedStateProvider } from "./state/shared-state"
 export { useBuffetRouter, BuffetRouterProvider } from "./router/buffet-router"
 export { useAuth, AuthProvider } from "./auth/auth-provider"
