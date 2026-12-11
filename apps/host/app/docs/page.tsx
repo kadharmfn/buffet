@@ -104,6 +104,14 @@ export default function DocsPage() {
                 <a href="https://kadhar.dev/blog/micro-frontends-sharing-state" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   sharing state
                 </a>
+                , how one sign-in reaches every app in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-single-sign-on" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  one sign-in for every app
+                </a>
+                , how the apps share one look in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-design-system" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  a shared design system
+                </a>
                 , or{" "}
                 <a href="https://kadhar.dev/newsletter" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   get new chapters by email
