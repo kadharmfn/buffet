@@ -76,11 +76,11 @@ export default function Dashboard() {
                 <div className="text-2xl font-bold">{stat.value}</div>
                 <div className="flex items-center gap-1 text-sm mt-1">
                   {stat.trend === "up" ? (
-                    <ArrowUp className="w-4 h-4 text-green-500" />
+                    <ArrowUp className="w-4 h-4 text-success" />
                   ) : (
-                    <ArrowDown className="w-4 h-4 text-red-500" />
+                    <ArrowDown className="w-4 h-4 text-destructive" />
                   )}
-                  <span className={stat.trend === "up" ? "text-green-500" : "text-red-500"}>{stat.change}</span>
+                  <span className={stat.trend === "up" ? "text-success" : "text-destructive"}>{stat.change}</span>
                   <span className="text-muted-foreground">from last month</span>
                 </div>
               </CardContent>
