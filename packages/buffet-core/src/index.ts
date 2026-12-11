@@ -14,9 +14,6 @@ export { PerformanceMonitor } from "./monitoring/performance-monitor"
 export type {
   RemoteAppConfig,
   BuffetConfig,
-  SharedDependencyConfig,
-  MonitoringConfig,
-  AuthConfig,
   HealthStatus,
   RemoteAppMetadata,
   LoadRemoteOptions,
