@@ -201,8 +201,10 @@ export default function RootLayout({ children }) {
                 </Api>
                 <Api name="HealthCheck / PerformanceMonitor">
                   Small components that poll each remote&apos;s <span className={ic}>/health</span> endpoint with a{" "}
-                  <span className={ic}>HEAD</span> request and record load timings. A remote should respond with HTTP{" "}
-                  <span className={ic}>200</span> at <span className={ic}>/health</span> (for example returning{" "}
+                  <span className={ic}>HEAD</span> request and record load timings. <span className={ic}>HealthCheck</span>{" "}
+                  accepts <span className={ic}>remotes</span> as <span className={ic}>{`{ name, url }`}</span> entries (or
+                  plain URL strings) and displays each app&apos;s name with its URL underneath. A remote should respond
+                  with HTTP <span className={ic}>200</span> at <span className={ic}>/health</span> (for example returning{" "}
                   <span className={ic}>{`{ status: "ok", app, version }`}</span> on <span className={ic}>GET</span> and{" "}
                   <span className={ic}>200</span> on <span className={ic}>HEAD</span>).
                 </Api>
