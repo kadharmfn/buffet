@@ -112,6 +112,10 @@ export default function DocsPage() {
                 <a href="https://kadhar.dev/blog/micro-frontends-design-system" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   a shared design system
                 </a>
+                , how each app ships on its own in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-deploy-vercel" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  deploying each app on Vercel
+                </a>
                 , or{" "}
                 <a href="https://kadhar.dev/newsletter" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   get new chapters by email

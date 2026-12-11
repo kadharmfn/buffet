@@ -22,4 +22,6 @@ The styles only include Tailwind's theme and utilities. The host provides the ba
 
 ## Deploying
 
+Explained step by step in [Deploying each app on Vercel](https://kadhar.dev/blog/micro-frontends-deploy-vercel).
+
 Create a Vercel project from this repo with **Root Directory** `apps/dashboard`. `vercel.json` builds with Turborepo, serves `dist/` and adds the CORS header the host needs. Then set `NEXT_PUBLIC_DASHBOARD_URL` on the host's project to the dashboard's URL and redeploy the host.
