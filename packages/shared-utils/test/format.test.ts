@@ -8,7 +8,7 @@ describe("formatting", () => {
   })
 
   it("formats a date in short and long forms", () => {
-    const date = new Date(2026, 11, 9, 12)
+    const date = new Date(Date.UTC(2026, 11, 9, 12))
 
     expect(formatDate(date)).toBe("Dec 9, 2026")
     expect(formatDate(date, "long")).toBe("December 9, 2026")
