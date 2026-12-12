@@ -8,10 +8,17 @@ describe("formatting", () => {
   })
 
   it("formats a date in short and long forms", () => {
-    const date = new Date(2026, 11, 9, 12)
+    const date = new Date(Date.UTC(2026, 11, 9, 12))
 
     expect(formatDate(date)).toBe("Dec 9, 2026")
     expect(formatDate(date, "long")).toBe("December 9, 2026")
+  })
+
+  it("formats date-only UTC values in UTC regardless of local timezone", () => {
+    const postDate = new Date("2025-01-15")
+
+    expect(formatDate(postDate)).toBe("Jan 15, 2025")
+    expect(formatDate(postDate, "long")).toBe("January 15, 2025")
   })
 
   it("rounds or pads numbers to the requested precision", () => {
