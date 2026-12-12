@@ -1,7 +1,7 @@
 # 🍽️ Buffet - Modern Microfront-end Architecture
 
 <div align="center">
-  <img src="public/buffet-logo.svg" alt="Buffet logo" width="96" />
+  <img src="apps/host/public/buffet-logo.svg" alt="Buffet logo" width="96" />
   <p><strong>A delightful microfront-end architecture framework for Next.js</strong></p>
   <p>Serve multiple independent applications together, harmoniously.</p>
   
