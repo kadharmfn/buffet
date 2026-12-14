@@ -20,6 +20,19 @@ Everything else (recharts, lucide icons) is bundled, so the dashboard can choose
 
 The styles only include Tailwind's theme and utilities. The host provides the base styles and the token values, so the dashboard follows the host's light and dark themes.
 
+## Pages
+
+The dashboard owns `/dashboard` and every path under it (`basePath: "/dashboard"` in the host's `buffet.config.ts`). `useRemoteRoute()` from `@buffet/core` gives the part after `/dashboard`, and `route()` in `src/index.tsx` picks the page:
+
+| URL | Page |
+| --- | --- |
+| `/dashboard` | Overview: stats, charts, the shared cart |
+| `/dashboard/orders` | Orders |
+| `/dashboard/orders/<id>` | One order |
+| anything else under `/dashboard` | A not-found message with a link back |
+
+Links use `BuffetLink`, so moving between pages goes through the host's router: no reload, and the back button works.
+
 ## Deploying
 
 Explained step by step in [Deploying each app on Vercel](https://kadhar.dev/blog/micro-frontends-deploy-vercel).
