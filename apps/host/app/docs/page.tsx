@@ -116,6 +116,10 @@ export default function DocsPage() {
                 <a href="https://kadhar.dev/blog/micro-frontends-deploy-vercel" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   deploying each app on Vercel
                 </a>
+                , how one URL is shared by several apps in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-routing" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  routing across apps
+                </a>
                 , or{" "}
                 <a href="https://kadhar.dev/newsletter" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   get new chapters by email

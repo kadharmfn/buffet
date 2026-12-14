@@ -22,6 +22,8 @@ The styles only include Tailwind's theme and utilities. The host provides the ba
 
 ## Pages
 
+Explained step by step in [Routing across apps](https://kadhar.dev/blog/micro-frontends-routing).
+
 The dashboard owns `/dashboard` and every path under it (`basePath: "/dashboard"` in the host's `buffet.config.ts`). `useRemoteRoute()` from `@buffet/core` gives the part after `/dashboard`, and `route()` in `src/index.tsx` picks the page:
 
 | URL | Page |
