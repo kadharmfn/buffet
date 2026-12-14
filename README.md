@@ -164,22 +164,28 @@ function MyComponent() {
 
 ### 3. Cross-App Navigation
 
-Navigate between micro-apps seamlessly:
+The host owns the URL. Remotes link to other apps with `BuffetLink`, which renders a real `<a href>` and navigates with the host's router on a plain click, so nothing reloads:
 
-```typescript
-import { useBuffetRouter } from '@buffet/core'
+```tsx
+import { BuffetLink } from '@buffet/core'
 
-function Navigation() {
-  const router = useBuffetRouter()
-  
-  return (
-    <nav>
-      <button onClick={() => router.push('/dashboard')}>Dashboard</button>
-      <button onClick={() => router.push('/shop')}>Shop</button>
-    </nav>
-  )
+<BuffetLink href="/shop">Go to the shop</BuffetLink>
+```
+
+A remote can also own every path under a base path. Give it a `basePath` in `buffet.config.ts`, and it reads its part of the URL with `useRemoteRoute()`:
+
+```tsx
+// buffet.config.ts: dashboard: { ..., basePath: '/dashboard' }
+import { BuffetLink, useRemoteRoute } from '@buffet/core'
+
+function Dashboard() {
+  const { path, href } = useRemoteRoute() // at /dashboard/orders/1044, path is "/orders/1044"
+  if (path === '/orders') return <OrderList />
+  return <BuffetLink href={href('/orders')}>Orders</BuffetLink>
 }
 ```
+
+The host claims those paths with an optional catch-all route (`app/dashboard/[[...path]]/page.tsx`) and renders the remote in `app/dashboard/layout.tsx`, which stays mounted while the user moves between the remote's pages.
 
 ### 4. Shared Authentication
 

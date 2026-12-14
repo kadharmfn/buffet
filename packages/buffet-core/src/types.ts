@@ -11,6 +11,11 @@ export interface RemoteAppConfig {
   module: string
   /** Optional stylesheet the remote ships, relative to url. Loaded before the remote renders. */
   styles?: string
+  /**
+   * The URL path the remote is mounted at, for example "/dashboard". The remote
+   * owns every path under it and reads its part with useRemoteRoute().
+   */
+  basePath?: string
   fallback?: React.ReactNode
   timeout?: number
   retries?: number
