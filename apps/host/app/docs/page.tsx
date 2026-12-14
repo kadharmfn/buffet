@@ -200,6 +200,19 @@ export default function RootLayout({ children }) {
                   <span className={ic}>back()</span>, wrapping the Next.js router and announcing each navigation as a{" "}
                   <span className={ic}>buffet:navigation</span> event so other apps can react.
                 </Api>
+                <Api name="BuffetLink">
+                  A link for remotes: <span className={ic}>&lt;BuffetLink href=&quot;/shop&quot;&gt;</span> renders a real{" "}
+                  <span className={ic}>&lt;a href&gt;</span>, so it can be opened in a new tab, and a plain click navigates
+                  with the host&apos;s router instead of reloading the page.
+                </Api>
+                <Api name="useRemoteRoute()">
+                  For a remote with a <span className={ic}>basePath</span> in its config, which owns every path under it.
+                  Returns <span className={ic}>path</span> (the part after the base path,{" "}
+                  <span className={ic}>&quot;/orders/1044&quot;</span> at <span className={ic}>/dashboard/orders/1044</span>),{" "}
+                  <span className={ic}>href(to)</span> and <span className={ic}>push(to)</span>. The host claims the paths
+                  with an optional catch-all route and renders the remote in that route&apos;s layout, so it stays mounted
+                  while the user moves between its pages.
+                </Api>
                 <Api name="loadRemoteApp(config)">
                   Returns a component that loads a remote&apos;s entry module (<span className={ic}>config.module</span>{" "}
                   under <span className={ic}>config.url</span>) and optional stylesheet at runtime, with a timeout and
@@ -279,7 +292,7 @@ export default function RootLayout({ children }) {
                     {[
                       ["buffet:auth-change", "Someone signed in, signed up or logged out, in this tab or another", "{ user, type, fromOtherTab? }"],
                       ["buffet:state-change", "A shared state value changed", "{ key, value }"],
-                      ["buffet:navigation", "The host navigated", "{ path, type }"],
+                      ["buffet:navigation", "An app navigated with useBuffetRouter or BuffetLink (the back button doesn't send it)", "{ path, type }"],
                       ["buffet:remote-error", "An app crashed inside its boundary", "{ name, error }"],
                     ].map(([event, when, detail]) => (
                       <tr key={event}>

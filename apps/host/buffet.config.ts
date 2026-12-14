@@ -14,6 +14,8 @@ const config: BuffetConfig = {
       scope: "dashboard",
       module: "./remote.js",
       styles: "./remote.css",
+      // The dashboard owns /dashboard and everything under it.
+      basePath: "/dashboard",
       timeout: 5000,
       retries: 2,
     },

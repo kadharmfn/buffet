@@ -6,6 +6,7 @@ import * as ReactDOM from "react-dom"
 import * as JSXRuntime from "react/jsx-runtime"
 import type { RemoteAppConfig } from "../types"
 import { RemoteAppBoundary } from "../components/remote-app-boundary"
+import { RemoteRouteProvider } from "../router/remote-route"
 import * as BuffetCore from "../index"
 
 /**
@@ -155,13 +156,14 @@ export function loadRemoteApp(config: RemoteAppConfig) {
     // Remotes load in the browser only; the server renders the fallback.
     if (!mounted) return fallback
 
-    return (
+    const remote = (
       <RemoteAppBoundary key={attempt} name={config.name} onRetry={() => setAttempt((n) => n + 1)}>
         <Suspense fallback={fallback}>
           <Remote {...props} />
         </Suspense>
       </RemoteAppBoundary>
     )
+    return config.basePath ? <RemoteRouteProvider basePath={config.basePath}>{remote}</RemoteRouteProvider> : remote
   }
 }
 

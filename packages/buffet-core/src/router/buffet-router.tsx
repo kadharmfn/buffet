@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, type ReactNode } from "react"
+import { createContext, useContext, type AnchorHTMLAttributes, type ReactNode } from "react"
 import { useRouter, usePathname } from "next/navigation"
 
 interface BuffetRouterContext {
@@ -62,4 +62,29 @@ export function useBuffetRouter() {
   }
 
   return context
+}
+
+/**
+ * A link to a page anywhere on the host's domain, for use in remotes.
+ *
+ * It renders a real <a href>, so the link can be opened in a new tab, copied
+ * and crawled. A plain left click navigates with the host's router instead of
+ * reloading the page, so the host and any state in memory stay loaded.
+ */
+export function BuffetLink({ href, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  const router = useBuffetRouter()
+
+  return (
+    <a
+      href={href}
+      {...props}
+      onClick={(event) => {
+        onClick?.(event)
+        const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+        if (event.defaultPrevented || event.button !== 0 || modified || props.target || props.download !== undefined) return
+        event.preventDefault()
+        router.push(href)
+      }}
+    />
+  )
 }

@@ -10,7 +10,8 @@ export {
   createShareScope,
 } from "./loader/remote-loader"
 export { useSharedState, SharedStateProvider } from "./state/shared-state"
-export { useBuffetRouter, BuffetRouterProvider } from "./router/buffet-router"
+export { useBuffetRouter, BuffetRouterProvider, BuffetLink } from "./router/buffet-router"
+export { useRemoteRoute, RemoteRouteProvider } from "./router/remote-route"
 export { useAuth, AuthProvider } from "./auth/auth-provider"
 export { RemoteAppBoundary } from "./components/remote-app-boundary"
 export { HealthCheck } from "./monitoring/health-check"
