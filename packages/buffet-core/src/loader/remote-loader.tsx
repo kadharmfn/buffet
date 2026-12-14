@@ -121,7 +121,7 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
       ])
       const component = module.default ?? module
       if (typeof component !== "function") {
-        throw new RemoteLoadError(config.name, `${url} doesn't export a component as its default export`)
+        throw new RemoteLoadError(config.name, `${url.split("?")[0]} doesn't export a component as its default export`)
       }
       failures.delete(config.name)
       return component
@@ -130,8 +130,10 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
       failures.set(config.name, (failures.get(config.name) ?? 0) + 1)
       // Retry fast failures (a refused connection, a blip). Don't retry a timeout:
       // a server that hung once will likely hang again, and each retry would add
-      // another full timeout to the user's wait.
+      // another full timeout to the user's wait. Don't retry a module that loaded
+      // but has no component either: it will be the same file next time.
       if (error instanceof RemoteTimeoutError) break
+      if (error instanceof RemoteLoadError) throw error
       if (attempt < attempts - 1) await new Promise((r) => setTimeout(r, 300 * 2 ** attempt))
     }
   }

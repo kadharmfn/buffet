@@ -2,6 +2,8 @@
 
 import { cleanup, render, screen } from "@testing-library/react"
 import { createElement } from "react"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { RemoteAppBoundary } from "../src/components/remote-app-boundary"
 import { loadRemoteApp } from "../src/loader/remote-loader"
@@ -60,6 +62,25 @@ it("keeps the page working when a remote is offline, and reports it as a load fa
   expect(seen).toHaveLength(1)
   expect(seen[0]).toMatchObject({ name: "dashboard", phase: "load" })
   expect(seen[0].message).toMatch(/isn't reachable at http:\/\/localhost:1\/remote\.js/)
+})
+
+it("doesn't retry a remote that loads but has no component, and says so", async () => {
+  const seen = collect()
+  const fixtures = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures")
+  const Remote = loadRemoteApp({
+    name: "reports",
+    url: pathToFileURL(fixtures).href,
+    scope: "reports",
+    module: "./no-component.js",
+    retries: 2,
+  })
+
+  render(createElement(Remote))
+
+  expect(await screen.findByText("Reports is unavailable right now")).toBeTruthy()
+  expect(seen).toHaveLength(1)
+  expect(seen[0]).toMatchObject({ name: "reports", phase: "load" })
+  expect(seen[0].message).toMatch(/no-component\.js doesn't export a component as its default export$/)
 })
 
 it("reports a remote that crashes while rendering as a render failure", () => {
