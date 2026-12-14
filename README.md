@@ -43,6 +43,7 @@ Buffet is the running example in **Micro-Frontends with Next.js**, a free book b
 7. [A shared design system for micro-frontends](https://kadhar.dev/blog/micro-frontends-design-system)
 8. [Deploying each micro-frontend on Vercel](https://kadhar.dev/blog/micro-frontends-deploy-vercel)
 9. [Routing across micro-frontends](https://kadhar.dev/blog/micro-frontends-routing)
+10. [Failure isolation and monitoring](https://kadhar.dev/blog/micro-frontends-failure-isolation)
 
 New chapters by email: [kadhar.dev/newsletter](https://kadhar.dev/newsletter)
 
@@ -279,7 +280,7 @@ A `buffet` CLI for scaffolding micro-apps is in progress in `tools/cli` and isn'
 
 ## 📊 Monitoring & Debugging
 
-Buffet includes built-in tools for monitoring:
+Buffet includes built-in tools for monitoring, explained step by step in [Failure isolation and monitoring](https://kadhar.dev/blog/micro-frontends-failure-isolation):
 
 - **Performance Metrics** - Track load times and bundle sizes
 - **Error Boundaries** - Isolate failures to specific micro-apps, with a "Try again" that really reloads the app
