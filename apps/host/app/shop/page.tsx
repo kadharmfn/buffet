@@ -12,7 +12,7 @@ import {
   Badge,
   Input,
 } from "@buffet/shared-ui/ui"
-import { ShoppingCart, Search, Star, Trash2, X } from "lucide-react"
+import { Check, ShoppingCart, Search, Star, Trash2, X } from "lucide-react"
 import { useSharedState } from "@buffet/core"
 import type { SharedStateMap } from "@buffet/shared-types"
 import { formatCurrency } from "@buffet/shared-utils"
@@ -120,6 +120,22 @@ function ShopContent({ q, category, setParam }: ShopContentProps) {
   const [isCartOpen, setIsCartOpen] = useState(false)
   const cartContainerRef = useRef<HTMLDivElement>(null)
 
+  // Feedback after "Add to Cart": the button says "Added" for a moment, and a
+  // notice at the bottom of the screen names the product. The cart button is
+  // usually scrolled out of view, so its count alone isn't enough.
+  const [justAdded, setJustAdded] = useState<{ id: number; name: string; key: number } | null>(null)
+  useEffect(() => {
+    if (!justAdded) return
+    const timer = setTimeout(() => setJustAdded(null), 3000)
+    return () => clearTimeout(timer)
+  }, [justAdded])
+
+  const openCart = () => {
+    setJustAdded(null)
+    cartContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+    setIsCartOpen(true)
+  }
+
   useEffect(() => {
     if (!isCartOpen) return
     const handlePointerDown = (event: MouseEvent) => {
@@ -159,6 +175,7 @@ function ShopContent({ q, category, setParam }: ShopContentProps) {
     } else {
       setCart([...currentCart, { ...product, quantity: 1 }])
     }
+    setJustAdded({ id: product.id, name: product.name, key: Date.now() })
   }
 
   const removeFromCart = (productId: number) => {
@@ -169,6 +186,7 @@ function ShopContent({ q, category, setParam }: ShopContentProps) {
   const cartItems = cart || []
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0)
   const cartTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const inCart = (productId: number) => cartItems.find((item) => item.id === productId)?.quantity ?? 0
 
   return (
     <AppShell>
@@ -315,15 +333,49 @@ function ShopContent({ q, category, setParam }: ShopContentProps) {
                   <span>{product.stock} in stock</span>
                 </CardDescription>
               </CardHeader>
-              <CardFooter className="flex items-center justify-between">
-                <span className="text-2xl font-bold">{formatCurrency(product.price)}</span>
-                <Button onClick={() => addToCart(product)} className="gap-2">
-                  <ShoppingCart className="w-4 h-4" />
-                  Add to Cart
-                </Button>
+              <CardFooter className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="block text-2xl font-bold">{formatCurrency(product.price)}</span>
+                  {inCart(product.id) > 0 && (
+                    <span className="text-xs text-muted-foreground">{inCart(product.id)} in your cart</span>
+                  )}
+                </div>
+                {inCart(product.id) >= product.stock ? (
+                  <Button disabled className="gap-2">
+                    All in cart
+                  </Button>
+                ) : justAdded?.id === product.id ? (
+                  <Button key={justAdded.key} onClick={() => addToCart(product)} className="gap-2" aria-label={`Add another ${product.name}`}>
+                    <Check className="w-4 h-4 animate-in zoom-in-50" />
+                    Added
+                  </Button>
+                ) : (
+                  <Button onClick={() => addToCart(product)} className="gap-2" aria-label={`Add ${product.name} to cart`}>
+                    <ShoppingCart className="w-4 h-4" />
+                    Add to Cart
+                  </Button>
+                )}
               </CardFooter>
             </Card>
           ))}
+        </div>
+
+        {/* Announced to screen readers too, so the add isn't silent for anyone. */}
+        <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+          {justAdded && (
+            <div
+              key={justAdded.key}
+              className="pointer-events-auto flex items-center gap-3 rounded-full border bg-popover py-2 pl-4 pr-2 text-sm text-popover-foreground shadow-lg animate-in fade-in slide-in-from-bottom-4"
+            >
+              <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden />
+              <span>
+                <span className="font-medium">{justAdded.name}</span> added to your cart
+              </span>
+              <Button size="sm" variant="secondary" className="rounded-full" onClick={openCart}>
+                View cart ({cartItemCount})
+              </Button>
+            </div>
+          )}
         </div>
 
         {filteredProducts.length === 0 && (
