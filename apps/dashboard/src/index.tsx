@@ -1,8 +1,9 @@
-import { useAuth, useBuffetRouter, useSharedState } from "@buffet/core"
+import { BuffetLink, useAuth, useRemoteRoute, useSharedState } from "@buffet/core"
 import type { SharedStateMap } from "@buffet/shared-types"
 import { TrendingUp, Users, DollarSign, ShoppingCart, ArrowUp, ArrowDown, ArrowRight } from "lucide-react"
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@buffet/shared-ui/ui"
+import { NotFound, OrderDetail, OrderList } from "./orders"
 
 /*
  * The dashboard remote. Built and deployed on its own (see build.mjs) and
@@ -50,18 +51,63 @@ const stats = [
   },
 ]
 
+/*
+ * The dashboard's own routes. The host sends /dashboard and every path under
+ * it here; useRemoteRoute() gives the part after /dashboard.
+ */
+function route(path: string) {
+  if (path === "/") return { tab: "/", page: <Overview /> }
+  if (path === "/orders") return { tab: "/orders", page: <OrderList /> }
+  const order = path.match(/^\/orders\/([^/]+)$/)
+  if (order) return { tab: "/orders", page: <OrderDetail id={decodeURIComponent(order[1])} /> }
+  return { tab: null, page: <NotFound what={`The page /dashboard${path}`} /> }
+}
+
+const tabs = [
+  { path: "/", label: "Overview" },
+  { path: "/orders", label: "Orders" },
+]
+
 export default function Dashboard() {
   const { user } = useAuth()
+  const { path, href } = useRemoteRoute()
+  const { tab, page } = route(path)
 
   return (
     <>
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="text-4xl font-bold mb-2">Dashboard</h1>
         <p className="text-muted-foreground">
           Welcome back{user ? `, ${user.name}` : ""}! Here's your business overview.
         </p>
       </div>
 
+      <nav aria-label="Dashboard" className="mb-8 flex gap-1 border-b">
+        {tabs.map((item) => {
+          const active = item.path === tab
+          return (
+            <BuffetLink
+              key={item.path}
+              href={href(item.path)}
+              aria-current={active ? "page" : undefined}
+              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
+            </BuffetLink>
+          )
+        })}
+      </nav>
+
+      {page}
+    </>
+  )
+}
+
+function Overview() {
+  return (
+    <>
       {/* Stats Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
         {stats.map((stat) => {
@@ -188,12 +234,11 @@ export default function Dashboard() {
 /*
  * The cart belongs to the Shop, which lives in the host. The dashboard only
  * reads it from shared state: the same store, because @buffet/core comes from
- * the host through the share scope. It navigates with the host's router, so
- * the in-memory cart survives the trip.
+ * the host through the share scope. Its link to the Shop goes through the
+ * host's router, so the in-memory cart survives the trip.
  */
 function CartSummary() {
   const [cart] = useSharedState<SharedStateMap["cart"]>("cart")
-  const router = useBuffetRouter()
   const items = cart ?? []
   const count = items.reduce((sum, item) => sum + item.quantity, 0)
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -229,14 +274,10 @@ function CartSummary() {
             </div>
           </div>
         )}
-        <button
-          type="button"
-          onClick={() => router.push("/shop")}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-        >
+        <BuffetLink href="/shop" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
           {count === 0 ? "Browse the shop" : "Go to the shop"}
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </BuffetLink>
       </CardContent>
     </Card>
   )
