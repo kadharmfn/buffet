@@ -301,14 +301,21 @@ Track:
 
 ### 3. Error Tracking
 
-Errors are isolated and reported:
+Errors are isolated and reported. Each failure is a `buffet:remote-error` event with `{ name, phase, message, page, time, error }`, where `phase` is `"load"` when the remote's code never arrived and `"render"` when it threw while rendering:
 
 ```typescript
-window.addEventListener('buffet:remote-error', (e) => {
-  // Send to monitoring service
-  console.error('Remote error:', e.detail)
+import { onRemoteError, sendRemoteErrors } from '@buffet/core'
+
+// Do something with each failure yourself...
+const stop = onRemoteError(({ name, phase, message }) => {
+  console.warn(`${name} failed (${phase}): ${message}`)
 })
+
+// ...or post each one as JSON to an endpoint you log or alert on.
+sendRemoteErrors({ endpoint: '/api/remote-errors', sampleRate: 1 })
 ```
+
+The host does the second in `app/remote-error-reporter.tsx`, and `app/api/remote-errors/route.ts` writes one JSON log line per failure. For anything a remote's boundary doesn't catch, the host has `app/error.tsx` (keeps the header and navigation) and `app/global-error.tsx` (for when the root layout itself fails).
 
 ## Best Practices
 

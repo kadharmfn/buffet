@@ -2,6 +2,7 @@
 
 import { Component, type ReactNode } from "react"
 import { AlertCircle } from "lucide-react"
+import { reportRemoteError } from "../monitoring/remote-errors"
 
 interface Props {
   name: string
@@ -30,17 +31,10 @@ export class RemoteAppBoundary extends Component<Props, State> {
     return { hasError: true, error }
   }
 
-  componentDidCatch(error: Error, errorInfo: any) {
+  componentDidCatch(error: Error, errorInfo: unknown) {
     console.error(`Error in remote app ${this.props.name}:`, error, errorInfo)
-
-    // Send to monitoring service
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("buffet:remote-error", {
-          detail: { name: this.props.name, error, errorInfo },
-        }),
-      )
-    }
+    // The user sees the message below; the event tells the team that owns the remote.
+    reportRemoteError(this.props.name, error, errorInfo)
   }
 
   retry = () => {

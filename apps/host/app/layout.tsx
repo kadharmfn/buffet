@@ -9,6 +9,7 @@ import { BuffetRouterProvider } from "@buffet/core"
 import { SharedStateProvider } from "@buffet/core"
 import { ThemeProvider } from "@buffet/shared-ui"
 import { Suspense } from "react"
+import { RemoteErrorReporter } from "./remote-error-reporter"
 
 export const metadata: Metadata = {
   title: "Buffet - Microfront-end Architecture",
@@ -33,6 +34,7 @@ export default function RootLayout({
             </SharedStateProvider>
           </AuthProvider>
         </ThemeProvider>
+        <RemoteErrorReporter />
         <Analytics />
       </body>
     </html>
