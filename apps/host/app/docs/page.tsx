@@ -120,6 +120,10 @@ export default function DocsPage() {
                 <a href="https://kadhar.dev/blog/micro-frontends-routing" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   routing across apps
                 </a>
+                , what happens when one app goes down in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-failure-isolation" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  failure isolation and monitoring
+                </a>
                 , or{" "}
                 <a href="https://kadhar.dev/newsletter" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   get new chapters by email
