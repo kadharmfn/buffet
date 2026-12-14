@@ -228,6 +228,14 @@ export default function RootLayout({ children }) {
                   An error boundary for one app: if it crashes, the rest of the page keeps working and the user gets a retry
                   button. Errors are reported as <span className={ic}>buffet:remote-error</span> events.
                 </Api>
+                <Api name="onRemoteError() / sendRemoteErrors()">
+                  A remote failure only shows the user a recovery message, so these tell the team.{" "}
+                  <span className={ic}>onRemoteError(listener)</span> calls you for each failure with its remote&apos;s name, a{" "}
+                  <span className={ic}>phase</span> (<span className={ic}>&quot;load&quot;</span> if the code never arrived,{" "}
+                  <span className={ic}>&quot;render&quot;</span> if it threw) and the page.{" "}
+                  <span className={ic}>sendRemoteErrors({`{ endpoint, sampleRate }`})</span> posts each one as JSON; the host
+                  sends them to <span className={ic}>/api/remote-errors</span>, which writes one log line per failure.
+                </Api>
                 <Api name="HealthCheck / PerformanceMonitor">
                   Small components that poll each remote&apos;s <span className={ic}>/health</span> endpoint with a{" "}
                   <span className={ic}>HEAD</span> request and record load timings. A remote should respond with HTTP{" "}
@@ -297,7 +305,7 @@ export default function RootLayout({ children }) {
                       ["buffet:auth-change", "Someone signed in, signed up or logged out, in this tab or another", "{ user, type, fromOtherTab? }"],
                       ["buffet:state-change", "A shared state value changed", "{ key, value }"],
                       ["buffet:navigation", "An app navigated with useBuffetRouter or BuffetLink (the back button doesn't send it)", "{ path, type }"],
-                      ["buffet:remote-error", "An app crashed inside its boundary", "{ name, error }"],
+                      ["buffet:remote-error", "An app failed to load or crashed inside its boundary", "{ name, phase, message, page, time, error }"],
                     ].map(([event, when, detail]) => (
                       <tr key={event}>
                         <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-semibold">{event}</td>

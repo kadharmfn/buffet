@@ -15,6 +15,19 @@ export { useRemoteRoute, RemoteRouteProvider } from "./router/remote-route"
 export { useAuth, AuthProvider } from "./auth/auth-provider"
 export { RemoteAppBoundary } from "./components/remote-app-boundary"
 export { HealthCheck } from "./monitoring/health-check"
+export {
+  REMOTE_ERROR_EVENT,
+  RemoteLoadError,
+  reportRemoteError,
+  onRemoteError,
+  sendRemoteErrors,
+} from "./monitoring/remote-errors"
+export type {
+  RemoteErrorPhase,
+  RemoteErrorDetail,
+  RemoteErrorReport,
+  SendRemoteErrorsOptions,
+} from "./monitoring/remote-errors"
 export { PerformanceMonitor } from "./monitoring/performance-monitor"
 
 export type {

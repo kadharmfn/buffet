@@ -7,6 +7,7 @@ import * as JSXRuntime from "react/jsx-runtime"
 import type { RemoteAppConfig } from "../types"
 import { RemoteAppBoundary } from "../components/remote-app-boundary"
 import { RemoteRouteProvider } from "../router/remote-route"
+import { RemoteLoadError } from "../monitoring/remote-errors"
 import * as BuffetCore from "../index"
 
 /**
@@ -93,10 +94,10 @@ const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 // A host deployed without its remote URLs would otherwise send every visitor's
 // browser to their own localhost. Fail with a message that says what to set.
 function checkConfigured(config: RemoteAppConfig) {
-  if (!config.url) throw new Error(`Remote app "${config.name}" has no url configured`)
+  if (!config.url) throw new RemoteLoadError(config.name, `Remote app "${config.name}" has no url configured`)
   const remote = new URL(config.url).hostname
   if (LOCAL_HOSTS.includes(remote) && !LOCAL_HOSTS.includes(window.location.hostname)) {
-    throw new Error(`Remote app "${config.name}" points at ${config.url}. Set its URL for this deployment.`)
+    throw new RemoteLoadError(config.name, `Remote app "${config.name}" points at ${config.url}. Set its URL for this deployment.`)
   }
 }
 
@@ -120,7 +121,7 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
       ])
       const component = module.default ?? module
       if (typeof component !== "function") {
-        throw new Error(`${url} doesn't export a component as its default export`)
+        throw new RemoteLoadError(config.name, `${url} doesn't export a component as its default export`)
       }
       failures.delete(config.name)
       return component
@@ -137,7 +138,7 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
 
   console.error(`Failed to load remote app: ${config.name}`, lastError)
   const reason = lastError instanceof RemoteTimeoutError ? ` (${lastError.message.toLowerCase()})` : ""
-  throw new Error(`Remote app "${config.name}" isn't reachable at ${entryUrl(config).split("?")[0]}${reason}`)
+  throw new RemoteLoadError(config.name, `Remote app "${config.name}" isn't reachable at ${entryUrl(config).split("?")[0]}${reason}`)
 }
 
 /**

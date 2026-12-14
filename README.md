@@ -282,7 +282,9 @@ A `buffet` CLI for scaffolding micro-apps is in progress in `tools/cli` and isn'
 Buffet includes built-in tools for monitoring:
 
 - **Performance Metrics** - Track load times and bundle sizes
-- **Error Boundaries** - Isolate failures to specific micro-apps
+- **Error Boundaries** - Isolate failures to specific micro-apps, with a "Try again" that really reloads the app
+- **Error Reporting** - `onRemoteError` and `sendRemoteErrors` tell you when a remote fails to load or crashes; the host logs each failure via `/api/remote-errors`
+- **Recovery Pages** - `app/error.tsx` keeps the header and navigation when a page fails; `app/global-error.tsx` covers the root layout
 - **Dev Tools** - Browser extension for debugging
 - **Health Checks** - Monitor remote app availability
 
