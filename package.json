@@ -13,9 +13,11 @@
     "build": "turbo run build",
     "start": "npm run start -w host",
     "typecheck": "turbo run typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "jsdom": "^26.1.0",
