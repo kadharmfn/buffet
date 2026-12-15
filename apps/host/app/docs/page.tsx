@@ -124,6 +124,10 @@ export default function DocsPage() {
                 <a href="https://kadhar.dev/blog/micro-frontends-failure-isolation" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   failure isolation and monitoring
                 </a>
+                , how the apps are tested together in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-testing" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  testing micro-frontends
+                </a>
                 , or{" "}
                 <a href="https://kadhar.dev/newsletter" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   get new chapters by email
