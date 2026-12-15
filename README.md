@@ -104,7 +104,9 @@ The **host** (`apps/host`) is a Next.js app that uses the shared packages: share
 
 The **Dashboard is a real remote** (`apps/dashboard`): it's built and deployed on its own, and the host loads it from its own URL at runtime. It uses the host's React and `@buffet/core` through a share scope, so it sees the same signed-in user. If it's down, only the dashboard area shows an error with "Try again"; the rest of the app keeps working. See [apps/dashboard/README.md](apps/dashboard/README.md).
 
-Shop and Blog are still pages inside the host, and `apps/shop` and `apps/blog` are scaffolding. Turning them into remotes the same way is a good contribution; see the [open issues](https://github.com/kadharmfn/buffet/issues).
+The **Blog is moving out of the host into its own Next.js app** (`apps/blog`), one route at a time. It's a different kind of split from the dashboard: not a remote loaded into the host's page, but a whole app the host forwards `/blog` to with a rewrite, on the same domain. See [Moving a route to its own app](#5-moving-a-route-to-its-own-app).
+
+The Shop is still a page inside the host, and `apps/shop` is scaffolding. Turning it into a remote is a good contribution; see the [open issues](https://github.com/kadharmfn/buffet/issues).
 
 ### Project Structure
 
@@ -114,7 +116,8 @@ buffet/
 │   ├── host/              # The demo host (Next.js App Router): dashboard, shop, blog, login, docs
 │   │   └── buffet.config.ts   # Remote app configuration
 │   ├── dashboard/         # A remote: built on its own, loaded by the host at runtime
-│   └── shop/, blog/       # Scaffolding for future remotes (no code yet)
+│   ├── blog/              # The blog as its own Next.js app, served under /blog
+│   └── shop/              # Scaffolding for a future remote (no code yet)
 ├── packages/              # Shared packages
 │   ├── buffet-core/       # Remote loading, shared state, routing, auth, monitoring
 │   ├── shared-ui/         # App shell, theme, and the shared shadcn/ui components (/ui)
@@ -189,6 +192,21 @@ function Dashboard() {
 ```
 
 The host claims those paths with an optional catch-all route (`app/dashboard/[[...path]]/page.tsx`) and renders the remote in `app/dashboard/layout.tsx`, which stays mounted while the user moves between the remote's pages.
+
+### 5. Moving a route to its own app
+
+A section of the host can move out into its own Next.js app without changing a URL. The blog is moving this way, in steps:
+
+1. **Copy it into its own app.** `apps/blog` serves its pages under `/blog`, its public files under `public/blog`, and its JavaScript and CSS under `/blog-static` (its `assetPrefix`), so nothing clashes with the host on one domain.
+2. **Forward the route, behind a switch.** When the host is built with `BLOG_URL`, it rewrites `/blog` to the blog app before looking at its own pages (`apps/host/next.config.mjs`). Without it, the host serves its own copy again: that's the way back.
+3. **Remove the host's copy** once the blog app has served production for a while.
+
+Links between the two apps must load a new page instead of navigating on the client, since neither app can render the other's pages. The shared navigation does this with `ZoneLink` from `@buffet/shared-ui`: a client-side link within the current app, a plain `<a>` to a path another app serves.
+
+```bash
+# Locally: the host forwards /blog to the blog app on :3003
+BLOG_URL=http://localhost:3003 npm run build
+```
 
 ### 4. Shared Authentication
 
@@ -304,6 +322,10 @@ vercel deploy --prod
 # Deploy remote applications
 cd apps/dashboard
 vercel deploy --prod
+
+# Deploy the blog app (Root Directory apps/blog)
+cd apps/blog
+vercel deploy --prod
 ```
 
 ### Environment Variables
@@ -311,6 +333,8 @@ vercel deploy --prod
 ```env
 # Host Application
 NEXT_PUBLIC_DASHBOARD_URL=https://dashboard.example.com
+# Set at build time: the host forwards /blog to this app (unset: the host serves /blog itself)
+BLOG_URL=https://blog.example.com
 NEXT_PUBLIC_SHOP_URL=https://shop.example.com
 NEXT_PUBLIC_BLOG_URL=https://blog.example.com
 
@@ -324,10 +348,10 @@ NEXT_PUBLIC_API_URL=https://api.example.com
 
 ```bash
 npm test                          # unit tests (Vitest): core, host and the dashboard's contract
-npm run build && npm run test:e2e # smoke tests (Playwright) across the built apps
+BLOG_URL=http://localhost:3003 npm run build && npm run test:e2e # smoke tests (Playwright) across the built apps
 ```
 
-The smoke tests in `e2e/` start the built host (on :3100) and the built dashboard remote (on :3001), each on its own server, and check what only shows up when they run together: the pages load without console errors, signing in opens the dashboard loaded from the remote's server, the cart added in the Shop shows in the dashboard, the remote's own pages work from a deep link and with the back button, and with the remote offline the rest of the site keeps working, the failure is reported, and Try again recovers once it's back. CI runs both on every pull request. Run `npx playwright install chromium` once before the first run.
+The smoke tests in `e2e/` start the built host (on :3100), the built dashboard remote (on :3001) and the built blog app (on :3003), each on its own server, and check what only shows up when they run together: the pages load without console errors, signing in opens the dashboard loaded from the remote's server, the cart added in the Shop shows in the dashboard, the remote's own pages work from a deep link and with the back button, the blog is served by the blog app on the host's domain and moving between the two keeps you signed in, and with the remote offline the rest of the site keeps working, the failure is reported, and Try again recovers once it's back. CI runs both on every pull request. Run `npx playwright install chromium` once before the first run.
 
 Why each kind of test exists, and what each one catches, is explained in [Testing micro-frontends](https://kadhar.dev/blog/micro-frontends-testing).
 

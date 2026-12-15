@@ -1,4 +1,4 @@
-import { AppShell, BUFFET_LINKS } from "@buffet/shared-ui"
+import { AppShell, BUFFET_LINKS, ZoneLink } from "@buffet/shared-ui"
 import { ArrowRight, BookOpen, Boxes, FileText, Gauge, KeyRound, Layers, LayoutTemplate, ShieldCheck, ShoppingBag, Workflow, Zap } from "lucide-react"
 import { Github } from "@/components/github-icon"
 import { CopyCommand } from "@/components/copy-command"
@@ -231,12 +231,12 @@ export default function HomePage() {
                 <CardDescription>Content platform with articles, authors, and categories</CardDescription>
               </CardHeader>
               <CardContent>
-                <Link href="/blog">
+                <ZoneLink href="/blog">
                   <Button className="w-full gap-2 group-hover:gap-3 transition-all">
                     Read Blog
                     <ArrowRight className="w-4 h-4" />
                   </Button>
-                </Link>
+                </ZoneLink>
               </CardContent>
             </Card>
           </div>

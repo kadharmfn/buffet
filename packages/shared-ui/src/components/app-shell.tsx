@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { Navigation } from "./navigation"
 import { UserMenu } from "./user-menu"
 import Image from "next/image"
-import Link from "next/link"
+import { ZoneLink } from "./zone-link"
 import { BUFFET_LINKS } from "../links"
 
 const FOOTER_COLUMNS = [
@@ -44,10 +44,10 @@ export function AppShell({ children }: AppShellProps) {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2">
+            <ZoneLink href="/" className="flex items-center gap-2">
               <Image src="/buffet-logo.svg" alt="Buffet" width={32} height={32} />
               <span className="font-bold text-xl">Buffet</span>
-            </Link>
+            </ZoneLink>
             <Navigation />
           </div>
           <UserMenu />
@@ -81,9 +81,9 @@ export function AppShell({ children }: AppShellProps) {
                           {link.label}
                         </a>
                       ) : (
-                        <Link href={link.href} className="hover:text-foreground transition-colors">
+                        <ZoneLink href={link.href} className="hover:text-foreground transition-colors">
                           {link.label}
-                        </Link>
+                        </ZoneLink>
                       )}
                     </li>
                   ))}

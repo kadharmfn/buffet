@@ -2,9 +2,9 @@
 
 import { Home, LayoutDashboard, ShoppingBag, FileText, BookOpen, Menu, X } from "lucide-react"
 import { useState } from "react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "../lib/cn"
+import { ZoneLink } from "./zone-link"
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -27,7 +27,7 @@ export function Navigation() {
           const isActive = pathname === item.href || pathname?.startsWith(item.href + "/")
 
           return (
-            <Link
+            <ZoneLink
               key={item.href}
               href={item.href}
               className={cn(
@@ -39,7 +39,7 @@ export function Navigation() {
             >
               <Icon className="w-4 h-4" />
               {item.label}
-            </Link>
+            </ZoneLink>
           )
         })}
       </nav>
@@ -65,7 +65,7 @@ export function Navigation() {
               const isActive = pathname === item.href || pathname?.startsWith(item.href + "/")
 
               return (
-                <Link
+                <ZoneLink
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
@@ -78,7 +78,7 @@ export function Navigation() {
                 >
                   <Icon className="w-5 h-5" />
                   {item.label}
-                </Link>
+                </ZoneLink>
               )
             })}
           </nav>
