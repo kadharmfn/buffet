@@ -328,6 +328,12 @@ npm run build && npm run test:e2e # smoke tests (Playwright) across the built ap
 
 The smoke tests in `e2e/` start the built host (on :3100) and the built dashboard remote (on :3001), each on its own server, and check what only shows up when they run together: the pages load without console errors, signing in opens the dashboard loaded from the remote's server, the cart added in the Shop shows in the dashboard, the remote's own pages work from a deep link and with the back button, and with the remote offline the rest of the site keeps working, the failure is reported, and Try again recovers once it's back. CI runs both on every pull request. Run `npx playwright install chromium` once before the first run.
 
+The same smoke tests also run against the live site after every production deploy of either app, and once a day (`.github/workflows/smoke-production.yml`). Each app goes live on its own, so production can pair a new remote with an old host; only a test against the deployed site sees that pairing. To run them against a deployment yourself:
+
+```bash
+E2E_BASE_URL=https://buffet.kadhar.dev E2E_REMOTE_URL=https://buffet-tan.vercel.app npm run test:e2e
+```
+
 ---
 
 ## 📖 Documentation

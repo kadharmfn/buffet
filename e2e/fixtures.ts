@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test"
 
-export const REMOTE = "http://localhost:3001"
+// Where the dashboard remote is served: the local build, or the deployed one.
+export const REMOTE = process.env.E2E_REMOTE_URL ?? "http://localhost:3001"
 
 /** Sign in the way the host's AuthProvider remembers a session. */
 export async function signIn(page: Page) {
