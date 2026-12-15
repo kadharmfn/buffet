@@ -128,6 +128,10 @@ export default function DocsPage() {
                 <a href="https://kadhar.dev/blog/micro-frontends-testing" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   testing micro-frontends
                 </a>
+                , how a section moves out of the host one step at a time in{" "}
+                <a href="https://kadhar.dev/blog/micro-frontends-migrate-monolith" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  moving a monolith over gradually
+                </a>
                 , or{" "}
                 <a href="https://kadhar.dev/newsletter" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   get new chapters by email

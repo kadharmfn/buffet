@@ -45,6 +45,7 @@ Buffet is the running example in **Micro-Frontends with Next.js**, a free book b
 9. [Routing across micro-frontends](https://kadhar.dev/blog/micro-frontends-routing)
 10. [Failure isolation and monitoring](https://kadhar.dev/blog/micro-frontends-failure-isolation)
 11. [Testing micro-frontends](https://kadhar.dev/blog/micro-frontends-testing)
+12. [Moving a monolith over gradually](https://kadhar.dev/blog/micro-frontends-migrate-monolith)
 
 New chapters by email: [kadhar.dev/newsletter](https://kadhar.dev/newsletter)
 
@@ -211,7 +212,7 @@ function ProtectedRoute({ children }) {
 
 ### 5. Moving a route to its own app
 
-A section of the host can move out into its own Next.js app without changing a URL. The blog moved this way, in three steps:
+A section of the host can move out into its own Next.js app without changing a URL. The blog moved this way, in three steps (explained in [Moving a monolith over gradually](https://kadhar.dev/blog/micro-frontends-migrate-monolith)):
 
 1. **Copy it into its own app.** `apps/blog` serves its pages under `/blog`, its public files under `public/blog`, and its JavaScript and CSS under `/blog-static` (its `assetPrefix`), so nothing clashes with the host on one domain.
 2. **Forward the route, behind a switch.** The host, built with `BLOG_URL`, rewrites `/blog` to the blog app before looking at its own pages (`apps/host/next.config.mjs`). While the host still had its copy, unsetting `BLOG_URL` and redeploying was the way back.
