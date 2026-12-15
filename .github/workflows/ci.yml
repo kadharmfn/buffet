@@ -20,10 +20,7 @@ jobs:
       - run: npm test
         env:
           TZ: Pacific/Auckland
-      # The host forwards /blog to the blog app, which the smoke tests start on :3003.
       - run: npm run build
-        env:
-          BLOG_URL: http://localhost:3003
       # Smoke tests across apps: the built host, dashboard remote and blog app
       # in a real browser, including the remote going offline.
       - run: npx playwright install --with-deps chromium

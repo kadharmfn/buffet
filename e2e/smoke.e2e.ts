@@ -67,9 +67,6 @@ test.describe("the dashboard remote", () => {
 })
 
 test.describe("the blog app", () => {
-  // On a deployment, only once the host there forwards /blog to the blog app.
-  test.skip(!!process.env.E2E_BASE_URL && !process.env.E2E_BLOG_APP, "the deployed host still serves its own blog")
-
   test("/blog is served by the blog app, on the host's domain", async ({ page }) => {
     const asset = page.waitForResponse((response) => response.url().includes("/blog-static/_next/"))
     await page.goto("/blog")

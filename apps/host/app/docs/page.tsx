@@ -167,7 +167,14 @@ npx turbo run build --filter=host   # one app and its packages`}</Code>
                   <span className="font-medium text-foreground">Remotes</span> are apps that can be built and deployed on
                   their own, then loaded by the host at runtime. The Dashboard is one: it lives in{" "}
                   <span className={ic}>apps/dashboard</span>, and the host fetches it from its own URL when you open the
-                  page. Shop and Blog are still pages inside the host.
+                  page. The Shop is still a page inside the host.
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">Zones</span> are whole Next.js apps the host forwards a
+                  path to, on the same domain. The Blog is one: it lives in <span className={ic}>apps/blog</span>, and the
+                  host rewrites <span className={ic}>/blog</span> to it. Links between zones use{" "}
+                  <span className={ic}>ZoneLink</span> from <span className={ic}>@buffet/shared-ui</span>, which loads a new
+                  page when the other app serves the path.
                 </li>
               </ul>
               <p className={p}>Wrap the host once with the providers, then use the hooks anywhere:</p>
@@ -376,12 +383,12 @@ export default function RootLayout({ children }) {
                   {
                     title: "Works today",
                     tone: "text-emerald-700 dark:text-emerald-400",
-                    items: ["Shared sign-in (mock auth)", "Shared state and events", "Shared shell and theme", "A runtime-loaded remote (Dashboard)", "Error boundaries with retry", "Monorepo build"],
+                    items: ["Shared sign-in (mock auth)", "Shared state and events", "Shared shell and theme", "A runtime-loaded remote (Dashboard)", "A separate app behind a route (Blog)", "Error boundaries with retry", "Monorepo build"],
                   },
                   {
                     title: "In progress",
                     tone: "text-amber-700 dark:text-amber-400",
-                    items: ["Shop and Blog as remotes", "Health checks and timings"],
+                    items: ["The Shop as a remote", "Health checks and timings"],
                   },
                   {
                     title: "Planned",
