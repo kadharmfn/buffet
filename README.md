@@ -321,7 +321,12 @@ NEXT_PUBLIC_API_URL=https://api.example.com
 
 ## 🧪 Testing
 
-There are no automated tests yet. Adding a test setup for the shared packages is a good first contribution.
+```bash
+npm test                          # unit tests (Vitest): core, host and the dashboard's contract
+npm run build && npm run test:e2e # smoke tests (Playwright) across the built apps
+```
+
+The smoke tests in `e2e/` start the built host (on :3100) and the built dashboard remote (on :3001), each on its own server, and check what only shows up when they run together: the pages load without console errors, signing in opens the dashboard loaded from the remote's server, the cart added in the Shop shows in the dashboard, the remote's own pages work from a deep link and with the back button, and with the remote offline the rest of the site keeps working, the failure is reported, and Try again recovers once it's back. CI runs both on every pull request. Run `npx playwright install chromium` once before the first run.
 
 ---
 

@@ -77,7 +77,10 @@ export default function LoginPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Welcome</CardTitle>
+            <CardTitle>
+              {/* The page's only heading, so it's the h1 screen reader users jump to. */}
+              <h1>Welcome</h1>
+            </CardTitle>
             <CardDescription>Sign in to your account or create a new one</CardDescription>
           </CardHeader>
           <CardContent>
