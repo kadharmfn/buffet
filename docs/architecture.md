@@ -32,7 +32,13 @@ Remote apps are independent micro-frontends that:
 - Deploy independently
 - Expose specific modules
 
-**Locations**: `apps/dashboard/`, `apps/shop/`, `apps/blog/`
+**Locations**: `apps/dashboard/` (and `apps/shop/`, scaffolding for a future remote)
+
+### Zones
+
+A zone is a whole Next.js app that serves a set of paths on the host's domain. The host forwards those paths to it with a rewrite (`apps/host/next.config.mjs`), so users see one site. The blog is a zone: `apps/blog` serves `/blog`, with its assets under `/blog-static`. Moving between zones is a full page load, so shared links use `ZoneLink`; sign-in and the theme carry over because both apps run on one domain and keep them in localStorage.
+
+**Location**: `apps/blog/`
 
 ### 3. Shared Packages
 
@@ -239,9 +245,9 @@ localhost:3003 (Blog)
 
 ```
 app.example.com (Host)
-  ↓ loads from
+  ↓ loads the remote from
 dashboard.example.com
-shop.example.com
+  ↓ forwards /blog to
 blog.example.com
 ```
 

@@ -10,8 +10,8 @@ const deployed = process.env.E2E_BASE_URL
 /**
  * Smoke tests across apps: the built host, the built dashboard remote and
  * the built blog app, each on its own server, as they run in production.
- * Build first, with the host forwarding /blog to the blog app:
- *   BLOG_URL=http://localhost:3003 npm run build && npm run test:e2e
+ * Build first:
+ *   npm run build && npm run test:e2e
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -42,8 +42,7 @@ export default defineConfig({
           reuseExistingServer: !process.env.CI,
         },
         {
-          // The blog app, which the host forwards /blog to when built with
-          // BLOG_URL=http://localhost:3003.
+          // The blog app, which the host forwards /blog to.
           command: "npm run start -w blog",
           url: "http://localhost:3003/blog",
           reuseExistingServer: !process.env.CI,
