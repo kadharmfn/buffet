@@ -40,7 +40,7 @@ By participating in this project, you agree to abide by our Code of Conduct. Ple
 1. Comment on the issue and wait until it's assigned to you (see above)
 2. Fork the repository and create a feature branch from `main`
 3. Make your changes, and update the docs if behaviour changes
-4. Check that `npm run build`, `npm run typecheck`, `npm test` and `npm run test:e2e` pass
+4. Check that `npm run build` (with `BLOG_URL=http://localhost:3003`), `npm run typecheck`, `npm test` and `npm run test:e2e` pass
 5. Open a pull request that links the issue (for example `Closes #12`)
 
 ### Development Setup
@@ -61,7 +61,7 @@ npm test
 
 # Smoke tests in a browser (build first; install Chromium once)
 npx playwright install chromium
-npm run build && npm run test:e2e
+BLOG_URL=http://localhost:3003 npm run build && npm run test:e2e
 ```
 
 ### Coding Standards

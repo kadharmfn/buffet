@@ -66,6 +66,39 @@ test.describe("the dashboard remote", () => {
   })
 })
 
+test.describe("the blog app", () => {
+  // On a deployment, only once the host there forwards /blog to the blog app.
+  test.skip(!!process.env.E2E_BASE_URL && !process.env.E2E_BLOG_APP, "the deployed host still serves its own blog")
+
+  test("/blog is served by the blog app, on the host's domain", async ({ page }) => {
+    const asset = page.waitForResponse((response) => response.url().includes("/blog-static/_next/"))
+    await page.goto("/blog")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog")
+    // The blog app's own JavaScript, fetched through the host's domain.
+    const response = await asset
+    expect(new URL(response.url()).origin).toBe(new URL(page.url()).origin)
+    expect(response.status()).toBe(200)
+  })
+
+  test("moving between the blog and the host keeps you signed in", async ({ page }) => {
+    await signIn(page)
+    await page.goto("/blog")
+    await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible()
+
+    // Within the blog app: a client-side move, the page isn't reloaded.
+    await page.evaluate(() => ((window as unknown as { marker: boolean }).marker = true))
+    await page.getByRole("link", { name: "Read Article" }).click()
+    await expect(page).toHaveURL("/blog/getting-started-microfront-ends")
+    expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true)
+
+    // To the host: a full page load into another app, still signed in.
+    await page.getByRole("link", { name: "Shop" }).first().click()
+    await expect(page).toHaveURL("/shop")
+    expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBeUndefined()
+    await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible()
+  })
+})
+
 test.describe("failure isolation", () => {
   test("with the remote offline, the rest of the site works and the failure is reported", async ({
     page,
