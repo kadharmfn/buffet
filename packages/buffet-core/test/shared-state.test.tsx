@@ -5,6 +5,12 @@ import { createElement, type ReactNode } from "react"
 import { afterEach, expect, it } from "vitest"
 import { SharedStateProvider, useSharedState } from "../src/state/shared-state"
 
+declare module "@buffet/shared-types" {
+  interface SharedStateMap {
+    theme: string
+  }
+}
+
 afterEach(cleanup)
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -17,7 +23,7 @@ it("reads and updates shared state and broadcasts the changed key and value", ()
 
   window.addEventListener("buffet:state-change", onChange)
   try {
-    const { result } = renderHook(() => useSharedState<string>("theme"), { wrapper })
+    const { result } = renderHook(() => useSharedState("theme"), { wrapper })
 
     expect(result.current[0]).toBeUndefined()
     expect(changes).toEqual([])

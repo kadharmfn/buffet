@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react"
+import type { SharedStateMap } from "@buffet/shared-types"
 
 type SharedState = Record<string, any>
 type SetSharedState = (key: string, value: any) => void
@@ -35,7 +36,9 @@ export function SharedStateProvider({ children }: { children: ReactNode }) {
 /**
  * Hook to access shared state across micro-apps
  */
-export function useSharedState<T = any>(key: string): [T | undefined, (value: T) => void] {
+export function useSharedState<K extends keyof SharedStateMap>(
+  key: K,
+): [SharedStateMap[K] | undefined, (value: SharedStateMap[K]) => void] {
   const context = useContext(SharedStateContext)
 
   if (!context) {
@@ -44,7 +47,7 @@ export function useSharedState<T = any>(key: string): [T | undefined, (value: T)
 
   const { state, setState } = context
 
-  const setValue = useCallback((value: T) => setState(key, value), [key, setState])
+  const setValue = useCallback((value: SharedStateMap[K]) => setState(key as string, value), [key, setState])
 
-  return [state[key], setValue]
+  return [state[key as string] as SharedStateMap[K] | undefined, setValue]
 }

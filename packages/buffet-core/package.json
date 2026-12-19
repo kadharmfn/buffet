@@ -23,6 +23,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@buffet/shared-types": "*",
     "lucide-react": "^1.88.0"
   },
   "devDependencies": {

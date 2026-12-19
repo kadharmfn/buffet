@@ -101,7 +101,7 @@ function checkConfigured(config: RemoteAppConfig) {
   }
 }
 
-async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>> {
+async function importRemote<Props = {}>(config: RemoteAppConfig): Promise<ComponentType<Props>> {
   checkConfigured(config)
   shareDependencies()
   const attempts = 1 + (config.retries ?? 0)
@@ -147,12 +147,12 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
  * Load a remote application from its own URL at runtime.
  * Returns a component that renders the remote inside an error boundary.
  */
-export function loadRemoteApp(config: RemoteAppConfig) {
-  return function RemoteAppWrapper(props: any) {
+export function loadRemoteApp<Props = {}>(config: RemoteAppConfig): ComponentType<Props> {
+  return function RemoteAppWrapper(props: Props) {
     const [attempt, setAttempt] = useState(0)
     const [mounted, setMounted] = useState(false)
     // A new lazy component per attempt, so "Try again" really loads again.
-    const Remote = useMemo(() => lazy(async () => ({ default: await importRemote(config) })), [attempt])
+    const Remote = useMemo(() => lazy(async () => ({ default: await importRemote<Props>(config) })), [attempt])
     useEffect(() => setMounted(true), [])
 
     const fallback = config.fallback || <RemoteAppLoading />
@@ -162,7 +162,7 @@ export function loadRemoteApp(config: RemoteAppConfig) {
     const remote = (
       <RemoteAppBoundary key={attempt} name={config.name} onRetry={() => setAttempt((n) => n + 1)}>
         <Suspense fallback={fallback}>
-          <Remote {...props} />
+          <Remote {...(props as any)} />
         </Suspense>
       </RemoteAppBoundary>
     )

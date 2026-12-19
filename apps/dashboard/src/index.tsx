@@ -1,5 +1,4 @@
 import { BuffetLink, useAuth, useRemoteRoute, useSharedState } from "@buffet/core"
-import type { SharedStateMap } from "@buffet/shared-types"
 import { TrendingUp, Users, DollarSign, ShoppingCart, ArrowUp, ArrowDown, ArrowRight } from "lucide-react"
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@buffet/shared-ui/ui"
@@ -238,7 +237,7 @@ function Overview() {
  * host's router, so the in-memory cart survives the trip.
  */
 function CartSummary() {
-  const [cart] = useSharedState<SharedStateMap["cart"]>("cart")
+  const [cart] = useSharedState("cart")
   const items = cart ?? []
   const count = items.reduce((sum, item) => sum + item.quantity, 0)
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
