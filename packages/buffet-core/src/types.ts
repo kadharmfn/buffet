@@ -21,8 +21,18 @@ export interface RemoteAppConfig {
   retries?: number
 }
 
+export interface RemoteManifestEntry {
+  url?: string
+  module?: string
+  styles?: string
+}
+
+export type RemoteManifest = Record<string, RemoteManifestEntry>
+
 export interface BuffetConfig {
   remotes: Record<string, RemoteAppConfig>
+  /** Optional URL to a runtime JSON manifest mapping remote names to `{ url, module, styles }`. */
+  manifest?: string
   shared?: Record<string, SharedDependencyConfig>
   monitoring?: MonitoringConfig
   auth?: AuthConfig
@@ -63,6 +73,7 @@ export interface RemoteAppMetadata {
 
 export interface LoadRemoteOptions {
   config: RemoteAppConfig
+  manifest?: string
   onLoad?: () => void
   onError?: (error: Error) => void
 }

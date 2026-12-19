@@ -263,6 +263,22 @@ export default {
 }
 ```
 
+#### Runtime Remote Manifest
+
+To change a remote's URL, module, or stylesheet without rebuilding the host, set `manifest` in `buffet.config.ts` (for example `manifest: '/remotes.json'` pointing to `apps/host/public/remotes.json`):
+
+```json
+{
+  "dashboard": {
+    "url": "https://dashboard-v2.example.com",
+    "module": "./remote.js",
+    "styles": "./remote.css"
+  }
+}
+```
+
+The host fetches the manifest once per session and merges it over `remotes`, keeping `buffet.config.ts` as the fallback if the manifest is missing or fails to load. You can also serve the manifest from a key-value store such as Vercel Global Config.
+
 ### Remote Configuration
 
 ```typescript
@@ -279,6 +295,22 @@ export default {
   }
 }
 ```
+
+#### Runtime Remote Manifest
+
+To change a remote's URL, module, or stylesheet without rebuilding the host, set `manifest` in `buffet.config.ts` (for example `manifest: '/remotes.json'` pointing to `apps/host/public/remotes.json`):
+
+```json
+{
+  "dashboard": {
+    "url": "https://dashboard-v2.example.com",
+    "module": "./remote.js",
+    "styles": "./remote.css"
+  }
+}
+```
+
+The host fetches the manifest once per session and merges it over `remotes`, keeping `buffet.config.ts` as the fallback if the manifest is missing or fails to load. You can also serve the manifest from a key-value store such as Vercel Global Config.
 
 ---
 
