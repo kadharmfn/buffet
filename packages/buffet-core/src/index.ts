@@ -5,6 +5,7 @@
 
 export {
   loadRemoteApp,
+  preloadRemote,
   SHARE_SCOPE_KEY,
   SHARED_DEPENDENCIES,
   createShareScope,

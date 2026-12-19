@@ -2,12 +2,16 @@
 
 import { createContext, useContext, type AnchorHTMLAttributes, type ReactNode } from "react"
 import { useRouter, usePathname } from "next/navigation"
+import type { RemoteAppConfig } from "../types"
+import { preloadRemote } from "../loader/remote-loader"
+import { pathUnder } from "./remote-route"
 
 interface BuffetRouterContext {
   push: (path: string) => void
   replace: (path: string) => void
   back: () => void
   pathname: string
+  remotes?: Record<string, RemoteAppConfig>
 }
 
 const RouterContext = createContext<BuffetRouterContext | null>(null)
@@ -15,7 +19,13 @@ const RouterContext = createContext<BuffetRouterContext | null>(null)
 /**
  * Router provider for cross-app navigation
  */
-export function BuffetRouterProvider({ children }: { children: ReactNode }) {
+export function BuffetRouterProvider({
+  children,
+  remotes,
+}: {
+  children: ReactNode
+  remotes?: Record<string, RemoteAppConfig>
+}) {
   const router = useRouter()
   const pathname = usePathname()
 
@@ -48,7 +58,7 @@ export function BuffetRouterProvider({ children }: { children: ReactNode }) {
     router.back()
   }
 
-  return <RouterContext.Provider value={{ push, replace, back, pathname }}>{children}</RouterContext.Provider>
+  return <RouterContext.Provider value={{ push, replace, back, pathname, remotes }}>{children}</RouterContext.Provider>
 }
 
 /**
@@ -71,13 +81,38 @@ export function useBuffetRouter() {
  * and crawled. A plain left click navigates with the host's router instead of
  * reloading the page, so the host and any state in memory stay loaded.
  */
-export function BuffetLink({ href, onClick, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+export function BuffetLink({
+  href,
+  prefetch = true,
+  onClick,
+  onMouseEnter,
+  onFocus,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; prefetch?: boolean }) {
   const router = useBuffetRouter()
+
+  const maybePreload = () => {
+    if (!prefetch || !router.remotes) return
+    const match = Object.values(router.remotes).find(
+      (remote) => remote.basePath && pathUnder(remote.basePath, href) !== null,
+    )
+    if (match) {
+      void preloadRemote(match)
+    }
+  }
 
   return (
     <a
       href={href}
       {...props}
+      onMouseEnter={(event) => {
+        onMouseEnter?.(event)
+        maybePreload()
+      }}
+      onFocus={(event) => {
+        onFocus?.(event)
+        maybePreload()
+      }}
       onClick={(event) => {
         onClick?.(event)
         const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
