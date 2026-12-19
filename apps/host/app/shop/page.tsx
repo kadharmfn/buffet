@@ -14,7 +14,6 @@ import {
 } from "@buffet/shared-ui/ui"
 import { Check, ShoppingCart, Search, Star, Trash2, X } from "lucide-react"
 import { useSharedState } from "@buffet/core"
-import type { SharedStateMap } from "@buffet/shared-types"
 import { formatCurrency } from "@buffet/shared-utils"
 import Image from "next/image"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
@@ -85,7 +84,7 @@ interface ShopContentProps {
 
 function ShopContent({ q, category, setParam }: ShopContentProps) {
   const [searchQuery, setSearchQuery] = useState(q ?? "")
-  const [cart, setCart] = useSharedState<SharedStateMap["cart"]>("cart")
+  const [cart, setCart] = useSharedState("cart")
   const selectedCategory = category ?? null
   const [cartLoaded, setCartLoaded] = useState(false)
 

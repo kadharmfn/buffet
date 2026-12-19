@@ -214,9 +214,9 @@ export default function RootLayout({ children }) {
                   Works like <span className={ic}>useState</span> but shared by every app under the provider:{" "}
                   <span className={ic}>const [cart, setCart] = useSharedState(&quot;cart&quot;)</span>. Each update is also
                   broadcast as a <span className={ic}>buffet:state-change</span> event. The shape of each key is declared once in{" "}
-                  <span className={ic}>SharedStateMap</span> from <span className={ic}>@buffet/shared-types</span>, so the
-                  dashboard remote reads the Shop&apos;s cart with{" "}
-                  <span className={ic}>useSharedState&lt;SharedStateMap[&quot;cart&quot;]&gt;(&quot;cart&quot;)</span>.
+                  <span className={ic}>SharedStateMap</span> from <span className={ic}>@buffet/shared-types</span> (and
+                  can be extended via declaration merging), so the dashboard remote reads the Shop&apos;s cart with{" "}
+                  <span className={ic}>useSharedState(&quot;cart&quot;)</span> and gets its type automatically.
                 </Api>
                 <Api name="BuffetRouterProvider / useBuffetRouter()">
                   <span className={ic}>push(path)</span>, <span className={ic}>replace(path)</span> and{" "}
