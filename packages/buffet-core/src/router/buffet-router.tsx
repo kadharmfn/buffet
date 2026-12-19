@@ -10,7 +10,7 @@ interface BuffetRouterContext {
   pathname: string
 }
 
-const RouterContext = createContext<BuffetRouterContext | null>(null)
+export const RouterContext = createContext<BuffetRouterContext | null>(null)
 
 /**
  * Router provider for cross-app navigation

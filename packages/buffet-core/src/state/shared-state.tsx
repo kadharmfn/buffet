@@ -5,7 +5,7 @@ import { createContext, useContext, useState, useCallback, type ReactNode } from
 type SharedState = Record<string, any>
 type SetSharedState = (key: string, value: any) => void
 
-const SharedStateContext = createContext<{
+export const SharedStateContext = createContext<{
   state: SharedState
   setState: SetSharedState
 } | null>(null)

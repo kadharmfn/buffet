@@ -18,7 +18,7 @@ interface AuthContext {
   signup: (email: string, password: string, name: string) => Promise<void>
 }
 
-const AuthContext = createContext<AuthContext | null>(null)
+export const AuthContext = createContext<AuthContext | null>(null)
 
 // The demo keeps its mock session here. A real app would use an httpOnly
 // cookie from its auth provider instead: scripts can read localStorage.
