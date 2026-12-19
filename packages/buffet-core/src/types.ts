@@ -26,6 +26,8 @@ export interface BuffetConfig {
   shared?: Record<string, SharedDependencyConfig>
   monitoring?: MonitoringConfig
   auth?: AuthConfig
+  /** Allow ?buffet-remote:<name>=<url> overrides (defaults to false; never enable in production). */
+  allowOverrides?: boolean
 }
 
 export interface SharedDependencyConfig {
@@ -63,6 +65,7 @@ export interface RemoteAppMetadata {
 
 export interface LoadRemoteOptions {
   config: RemoteAppConfig
+  allowOverrides?: boolean
   onLoad?: () => void
   onError?: (error: Error) => void
 }

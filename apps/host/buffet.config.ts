@@ -58,6 +58,7 @@ const config: BuffetConfig = {
     provider: "custom",
     sessionTimeout: 3600000, // 1 hour
   },
+  allowOverrides: process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview",
 }
 
 export default config

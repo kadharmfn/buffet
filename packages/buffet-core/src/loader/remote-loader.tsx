@@ -9,6 +9,7 @@ import { RemoteAppBoundary } from "../components/remote-app-boundary"
 import { RemoteRouteProvider } from "../router/remote-route"
 import { RemoteLoadError } from "../monitoring/remote-errors"
 import * as BuffetCore from "../index"
+import { clearRemoteOverride, resolveRemoteOverride } from "./remote-overrides"
 
 /**
  * The share scope: the host's own copies of the modules a remote must not
@@ -93,16 +94,17 @@ const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 // A host deployed without its remote URLs would otherwise send every visitor's
 // browser to their own localhost. Fail with a message that says what to set.
-function checkConfigured(config: RemoteAppConfig) {
+function checkConfigured(config: RemoteAppConfig, isOverride = false) {
   if (!config.url) throw new RemoteLoadError(config.name, `Remote app "${config.name}" has no url configured`)
+  if (isOverride) return
   const remote = new URL(config.url).hostname
   if (LOCAL_HOSTS.includes(remote) && !LOCAL_HOSTS.includes(window.location.hostname)) {
     throw new RemoteLoadError(config.name, `Remote app "${config.name}" points at ${config.url}. Set its URL for this deployment.`)
   }
 }
 
-async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>> {
-  checkConfigured(config)
+async function importRemote(config: RemoteAppConfig, isOverride = false): Promise<ComponentType<any>> {
+  checkConfigured(config, isOverride)
   shareDependencies()
   const attempts = 1 + (config.retries ?? 0)
   const timeout = config.timeout ?? 5000
@@ -147,24 +149,61 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
  * Load a remote application from its own URL at runtime.
  * Returns a component that renders the remote inside an error boundary.
  */
-export function loadRemoteApp(config: RemoteAppConfig) {
+export function loadRemoteApp(config: RemoteAppConfig, options?: { allowOverrides?: boolean }) {
   return function RemoteAppWrapper(props: any) {
     const [attempt, setAttempt] = useState(0)
     const [mounted, setMounted] = useState(false)
+    const [overrideUrl, setOverrideUrl] = useState<string | null>(null)
+
+    useEffect(() => {
+      setOverrideUrl(resolveRemoteOverride(config.name, options?.allowOverrides))
+      setMounted(true)
+    }, [])
+
+    const effectiveConfig = useMemo(
+      () => (overrideUrl ? { ...config, url: overrideUrl } : config),
+      [overrideUrl],
+    )
+
     // A new lazy component per attempt, so "Try again" really loads again.
-    const Remote = useMemo(() => lazy(async () => ({ default: await importRemote(config) })), [attempt])
-    useEffect(() => setMounted(true), [])
+    const Remote = useMemo(
+      () => lazy(async () => ({ default: await importRemote(effectiveConfig, !!overrideUrl) })),
+      [attempt, effectiveConfig, overrideUrl],
+    )
 
     const fallback = config.fallback || <RemoteAppLoading />
     // Remotes load in the browser only; the server renders the fallback.
     if (!mounted) return fallback
 
     const remote = (
-      <RemoteAppBoundary key={attempt} name={config.name} onRetry={() => setAttempt((n) => n + 1)}>
-        <Suspense fallback={fallback}>
-          <Remote {...props} />
-        </Suspense>
-      </RemoteAppBoundary>
+      <>
+        {overrideUrl && (
+          <div
+            data-testid="buffet-override-badge"
+            className="mb-3 inline-flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-900 dark:text-amber-200"
+          >
+            <span>
+              Local override active for <strong>{config.name}</strong>: <code>{overrideUrl}</code>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                clearRemoteOverride(config.name)
+                setOverrideUrl(null)
+                setAttempt((n) => n + 1)
+              }}
+              className="underline font-medium hover:opacity-80"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+        <RemoteAppBoundary key={attempt} name={config.name} onRetry={() => setAttempt((n) => n + 1)}>
+          <Suspense fallback={fallback}>
+            <Remote {...props} />
+          </Suspense>
+        </RemoteAppBoundary>
+      </>
     )
     return config.basePath ? <RemoteRouteProvider basePath={config.basePath}>{remote}</RemoteRouteProvider> : remote
   }

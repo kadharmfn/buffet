@@ -10,7 +10,7 @@ import config from "@/buffet.config"
 // deployed on its own and fetched from config.remotes.dashboard.url when this page opens.
 // It's rendered by the dashboard's layout, which stays mounted while the user
 // moves between /dashboard and the pages under it, so the remote loads once.
-const Dashboard = loadRemoteApp(config.remotes.dashboard)
+const Dashboard = loadRemoteApp(config.remotes.dashboard, { allowOverrides: config.allowOverrides })
 
 export function DashboardRemote() {
   const { isAuthenticated, isLoading } = useAuth()

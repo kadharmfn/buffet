@@ -9,6 +9,7 @@ export {
   SHARED_DEPENDENCIES,
   createShareScope,
 } from "./loader/remote-loader"
+export { resolveRemoteOverride, clearRemoteOverride } from "./loader/remote-overrides"
 export { useSharedState, SharedStateProvider } from "./state/shared-state"
 export { useBuffetRouter, BuffetRouterProvider, BuffetLink } from "./router/buffet-router"
 export { useRemoteRoute, RemoteRouteProvider } from "./router/remote-route"
