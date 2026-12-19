@@ -9,6 +9,7 @@ import { RemoteAppBoundary } from "../components/remote-app-boundary"
 import { RemoteRouteProvider } from "../router/remote-route"
 import { RemoteLoadError } from "../monitoring/remote-errors"
 import * as BuffetCore from "../index"
+import { resolveRemoteConfig } from "./manifest"
 
 /**
  * The share scope: the host's own copies of the modules a remote must not
@@ -101,15 +102,16 @@ function checkConfigured(config: RemoteAppConfig) {
   }
 }
 
-async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>> {
-  checkConfigured(config)
+async function importRemote(config: RemoteAppConfig, manifestUrl?: string): Promise<ComponentType<any>> {
+  const resolved = await resolveRemoteConfig(config, manifestUrl)
+  checkConfigured(resolved)
   shareDependencies()
-  const attempts = 1 + (config.retries ?? 0)
-  const timeout = config.timeout ?? 5000
+  const attempts = 1 + (resolved.retries ?? 0)
+  const timeout = resolved.timeout ?? 5000
   let lastError: unknown
 
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const url = entryUrl(config)
+    const url = entryUrl(resolved)
     try {
       const [module] = await Promise.all([
         withTimeout(
@@ -117,17 +119,17 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
           timeout,
           `Timed out after ${timeout} ms`,
         ),
-        loadStyles(config),
+        loadStyles(resolved),
       ])
       const component = module.default ?? module
       if (typeof component !== "function") {
-        throw new RemoteLoadError(config.name, `${url.split("?")[0]} doesn't export a component as its default export`)
+        throw new RemoteLoadError(resolved.name, `${url.split("?")[0]} doesn't export a component as its default export`)
       }
-      failures.delete(config.name)
+      failures.delete(resolved.name)
       return component
     } catch (error) {
       lastError = error
-      failures.set(config.name, (failures.get(config.name) ?? 0) + 1)
+      failures.set(resolved.name, (failures.get(resolved.name) ?? 0) + 1)
       // Retry fast failures (a refused connection, a blip). Don't retry a timeout:
       // a server that hung once will likely hang again, and each retry would add
       // another full timeout to the user's wait. Don't retry a module that loaded
@@ -138,21 +140,21 @@ async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>
     }
   }
 
-  console.error(`Failed to load remote app: ${config.name}`, lastError)
+  console.error(`Failed to load remote app: ${resolved.name}`, lastError)
   const reason = lastError instanceof RemoteTimeoutError ? ` (${lastError.message.toLowerCase()})` : ""
-  throw new RemoteLoadError(config.name, `Remote app "${config.name}" isn't reachable at ${entryUrl(config).split("?")[0]}${reason}`)
+  throw new RemoteLoadError(resolved.name, `Remote app "${resolved.name}" isn't reachable at ${entryUrl(resolved).split("?")[0]}${reason}`)
 }
 
 /**
  * Load a remote application from its own URL at runtime.
  * Returns a component that renders the remote inside an error boundary.
  */
-export function loadRemoteApp(config: RemoteAppConfig) {
+export function loadRemoteApp(config: RemoteAppConfig, options?: { manifest?: string }) {
   return function RemoteAppWrapper(props: any) {
     const [attempt, setAttempt] = useState(0)
     const [mounted, setMounted] = useState(false)
     // A new lazy component per attempt, so "Try again" really loads again.
-    const Remote = useMemo(() => lazy(async () => ({ default: await importRemote(config) })), [attempt])
+    const Remote = useMemo(() => lazy(async () => ({ default: await importRemote(config, options?.manifest) })), [attempt])
     useEffect(() => setMounted(true), [])
 
     const fallback = config.fallback || <RemoteAppLoading />

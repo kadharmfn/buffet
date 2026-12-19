@@ -58,6 +58,7 @@ const config: BuffetConfig = {
     provider: "custom",
     sessionTimeout: 3600000, // 1 hour
   },
+  ...(process.env.NEXT_PUBLIC_BUFFET_MANIFEST ? { manifest: process.env.NEXT_PUBLIC_BUFFET_MANIFEST } : {}),
 }
 
 export default config
