@@ -351,6 +351,24 @@ npm run build && npm run test:e2e # smoke tests (Playwright) across the built ap
 
 The smoke tests in `e2e/` start the built host (on :3100), the built dashboard remote (on :3001) and the built blog app (on :3003), each on its own server, and check what only shows up when they run together: the pages load without console errors, signing in opens the dashboard loaded from the remote's server, the cart added in the Shop shows in the dashboard, the remote's own pages work from a deep link and with the back button, the blog is served by the blog app on the host's domain and moving between the two keeps you signed in, and with the remote offline the rest of the site keeps working, the failure is reported, and Try again recovers once it's back. CI runs both on every pull request. Run `npx playwright install chromium` once before the first run.
 
+### Unit-testing a remote with `@buffet/core/testing`
+
+Remotes can unit-test their UI without starting the host using `renderRemote` from `@buffet/core/testing`:
+
+```tsx
+import { renderRemote } from "@buffet/core/testing"
+import Dashboard from "../src"
+
+const { navigations, setState, signOut } = renderRemote(Dashboard, {
+  user: { id: "1", email: "alex@example.com", name: "Alex" },
+  state: { cart: [] },
+  path: "/dashboard/orders",
+  basePath: "/dashboard",
+})
+```
+
+`renderRemote` wraps the component in the host's auth, shared-state, and router providers (with a mock router that records navigations in `navigations`) and returns helpers (`navigations`, `setState`, `signOut`, `setPath`) alongside all Testing Library queries.
+
 Why each kind of test exists, and what each one catches, is explained in [Testing micro-frontends](https://kadhar.dev/blog/micro-frontends-testing).
 
 The same smoke tests also run against the live site after every production deploy of either app, and once a day (`.github/workflows/smoke-production.yml`). Each app goes live on its own, so production can pair a new remote with an old host; only a test against the deployed site sees that pairing. To run them against a deployment yourself:
