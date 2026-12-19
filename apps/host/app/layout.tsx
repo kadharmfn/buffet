@@ -9,6 +9,7 @@ import { BuffetRouterProvider } from "@buffet/core"
 import { SharedStateProvider } from "@buffet/core"
 import { ThemeProvider } from "@buffet/shared-ui"
 import { Suspense } from "react"
+import config from "@/buffet.config"
 import { RemoteErrorReporter } from "./remote-error-reporter"
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function RootLayout({
           <AuthProvider>
             <SharedStateProvider>
               <Suspense fallback={null}>
-                <BuffetRouterProvider>{children}</BuffetRouterProvider>
+                <BuffetRouterProvider remotes={config.remotes}>{children}</BuffetRouterProvider>
               </Suspense>
             </SharedStateProvider>
           </AuthProvider>

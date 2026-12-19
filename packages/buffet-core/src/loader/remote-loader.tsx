@@ -38,6 +38,8 @@ function shareDependencies() {
 // Failed attempts per remote. After a failure, the next import adds a query
 // string so the browser fetches the module again instead of reusing the error.
 const failures = new Map<string, number>()
+// Preloaded or in-flight remote module promises, keyed by `${name}:${entryUrl}`.
+const preloaded = new Map<string, Promise<ComponentType<any>>>()
 
 function entryUrl(config: RemoteAppConfig) {
   const base = config.url.endsWith("/") ? config.url : `${config.url}/`
@@ -101,31 +103,76 @@ function checkConfigured(config: RemoteAppConfig) {
   }
 }
 
+async function fetchRemoteModule(config: RemoteAppConfig): Promise<ComponentType<any>> {
+  const url = entryUrl(config)
+  const timeout = config.timeout ?? 5000
+  const [module] = await Promise.all([
+    withTimeout(
+      import(/* webpackIgnore: true */ url),
+      timeout,
+      `Timed out after ${timeout} ms`,
+    ),
+    loadStyles(config),
+  ])
+  const component = module.default ?? module
+  if (typeof component !== "function") {
+    throw new RemoteLoadError(config.name, `${url.split("?")[0]} doesn't export a component as its default export`)
+  }
+  return component
+}
+
+/**
+ * Start fetching a remote's module and stylesheet ahead of render and cache
+ * the promise so `loadRemoteApp` reuses it. Failures are swallowed silently so
+ * the normal load and its retries still run when the remote renders.
+ */
+export function preloadRemote(config: RemoteAppConfig): Promise<void> {
+  try {
+    checkConfigured(config)
+  } catch {
+    return Promise.resolve()
+  }
+  shareDependencies()
+  const key = `${config.name}:${entryUrl(config)}`
+  let pending = preloaded.get(key)
+  if (!pending) {
+    pending = fetchRemoteModule(config)
+    preloaded.set(key, pending)
+    pending.catch(() => {
+      if (preloaded.get(key) === pending) {
+        preloaded.delete(key)
+      }
+    })
+  }
+  return pending.then(
+    () => undefined,
+    () => undefined,
+  )
+}
+
 async function importRemote(config: RemoteAppConfig): Promise<ComponentType<any>> {
   checkConfigured(config)
   shareDependencies()
   const attempts = 1 + (config.retries ?? 0)
-  const timeout = config.timeout ?? 5000
   let lastError: unknown
 
   for (let attempt = 0; attempt < attempts; attempt++) {
     const url = entryUrl(config)
+    const key = `${config.name}:${url}`
     try {
-      const [module] = await Promise.all([
-        withTimeout(
-          import(/* webpackIgnore: true */ url),
-          timeout,
-          `Timed out after ${timeout} ms`,
-        ),
-        loadStyles(config),
-      ])
-      const component = module.default ?? module
-      if (typeof component !== "function") {
-        throw new RemoteLoadError(config.name, `${url.split("?")[0]} doesn't export a component as its default export`)
+      const cached = attempt === 0 ? preloaded.get(key) : undefined
+      if (cached) {
+        const component = await cached
+        failures.delete(config.name)
+        return component
       }
+      const pending = fetchRemoteModule(config)
+      const component = await pending
+      preloaded.set(key, pending)
       failures.delete(config.name)
       return component
     } catch (error) {
+      preloaded.delete(key)
       lastError = error
       failures.set(config.name, (failures.get(config.name) ?? 0) + 1)
       // Retry fast failures (a refused connection, a blip). Don't retry a timeout:
