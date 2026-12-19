@@ -10,6 +10,7 @@ export {
   createShareScope,
 } from "./loader/remote-loader"
 export { useSharedState, SharedStateProvider } from "./state/shared-state"
+export { createSharedStateStore, type SharedStateStore } from "./state/shared-state-store"
 export { useBuffetRouter, BuffetRouterProvider, BuffetLink } from "./router/buffet-router"
 export { useRemoteRoute, RemoteRouteProvider } from "./router/remote-route"
 export { useAuth, AuthProvider } from "./auth/auth-provider"
