@@ -1,7 +1,6 @@
 "use client"
 
 import { Component, type ReactNode } from "react"
-import { AlertCircle } from "lucide-react"
 import { reportRemoteError } from "../monitoring/remote-errors"
 
 interface Props {
@@ -49,7 +48,7 @@ export class RemoteAppBoundary extends Component<Props, State> {
         <div className="flex items-center justify-center min-h-[400px] p-8" role="alert">
           <div className="max-w-md w-full bg-destructive/10 border border-destructive/20 rounded-lg p-6">
             <div className="flex items-start gap-4">
-              <AlertCircle className="w-6 h-6 text-destructive flex-shrink-0 mt-1" />
+              <svg aria-hidden="true" className="w-6 h-6 text-destructive flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
               <div className="flex-1">
                 <h3 className="font-semibold text-lg mb-2">{title} is unavailable right now</h3>
                 <p className="text-sm text-muted-foreground mb-4">

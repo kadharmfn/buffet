@@ -1,7 +1,7 @@
 "use client"
 
 import { AppShell } from "@buffet/shared-ui"
-import { HealthCheck, loadRemoteApp, useAuth } from "@buffet/core"
+import { HealthCheck, PerformanceMonitor, loadRemoteApp, useAuth } from "@buffet/core"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import config from "@/buffet.config"
@@ -48,8 +48,10 @@ export function DashboardRemote() {
         <section className="space-y-3">
           <h2 className="text-lg font-semibold tracking-tight">Service Health</h2>
           <HealthCheck remotes={remotes} />
+          <PerformanceMonitor appName="dashboard" />
         </section>
       </div>
     </AppShell>
   )
 }
+

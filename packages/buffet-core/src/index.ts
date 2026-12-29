@@ -16,8 +16,8 @@ export { useAuth, AuthProvider } from "./auth/auth-provider"
 export { RemoteAppBoundary } from "./components/remote-app-boundary"
 export { HealthCheck } from "./monitoring/health-check"
 export {
-  REMOTE_ERROR_EVENT,
   RemoteLoadError,
+  REMOTE_ERROR_EVENT,
   reportRemoteError,
   onRemoteError,
   sendRemoteErrors,
@@ -38,5 +38,5 @@ export type {
   AuthConfig,
   HealthStatus,
   RemoteAppMetadata,
-  LoadRemoteOptions,
 } from "./types"
+

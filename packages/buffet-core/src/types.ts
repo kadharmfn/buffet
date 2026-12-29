@@ -60,9 +60,3 @@ export interface RemoteAppMetadata {
   buildTime: string
   dependencies: Record<string, string>
 }
-
-export interface LoadRemoteOptions {
-  config: RemoteAppConfig
-  onLoad?: () => void
-  onError?: (error: Error) => void
-}
